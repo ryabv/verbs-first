@@ -23,7 +23,7 @@ interface Props {
 
 /**
  * Короткий жизненный текст курса чтения. Сначала — весь текст, как он выглядит в жизни;
- * нажатие на строку открывает под ней чтение и перевод и озвучивает её.
+ * нажатие на строку открывает под ней чтение и перевод и озвучивает её (и потом — каждый раз).
  */
 export function TextReader({ sentences, look, renderWord }: Props) {
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set());
@@ -42,11 +42,10 @@ export function TextReader({ sentences, look, renderWord }: Props) {
         <div className={styles.text} lang="el">
           {sentences.map((s, i) => (
             <span key={i} className={styles.line}>
-              {open.has(i) ? <span className={styles.lineOpen}>{s.greek}</span> : (
-                <button type="button" className={styles.lineBtn} onClick={() => reveal(i)}>
-                  {s.greek}
-                </button>
-              )}
+              {/* Строка — кнопка и после проверки: нажали ещё раз — прозвучит ещё раз. */}
+              <button type="button" className={`${styles.lineBtn} ${open.has(i) ? styles.lineOpen : ''}`} onClick={() => reveal(i)}>
+                {s.greek}
+              </button>
             </span>
           ))}
         </div>

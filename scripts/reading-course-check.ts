@@ -4,7 +4,10 @@
  *
  *   pnpm reading:check
  */
-import { READING_COURSE } from '@/entities/alphabet/data/course';
+import { COMBINATIONS } from '@/entities/alphabet/data/combinations';
+import { READING_COURSE, SOUND_DECOYS } from '@/entities/alphabet/data/course';
+import { LETTERS } from '@/entities/alphabet/data/letters';
+import { STRESS_EXAMPLES } from '@/entities/alphabet/data/stress';
 import type { LessonStep } from '@/entities/lesson/model/types';
 
 /** Сочетания, которые читаются как один звук. γγ вводится вместе с γκ. */
@@ -75,6 +78,70 @@ for (const stage of stages) {
       const unknown = [...new Set(units(text).filter((u) => !known.has(u)))];
       if (unknown.length) problems.push(`этап ${stage}, ${s.id}: «${text}» — ещё не пройдено: ${unknown.join(' ')}`);
     }
+}
+
+// «Услышь и выбери»: у каждого слова — свои варианты на слух, и ни один не звучит так же, как ответ.
+const SAME: Record<string, string> = { η: 'ι', υ: 'ι', ω: 'ο', ει: 'ι', οι: 'ι', αι: 'ε', γγ: 'γκ' };
+const sound = (w: string) => units(w).map((u) => SAME[u] ?? u).join('') + '|' + bareStress(w);
+function bareStress(w: string): number {
+  return [...w.toLowerCase().normalize('NFD')].filter((c) => /[\p{Script=Greek}\u0301]/u.test(c)).indexOf('\u0301');
+}
+for (const s of READING_COURSE.steps)
+  if (s.kind === 'choice' && s.listen)
+    for (const i of s.items) {
+      if (!SOUND_DECOYS[i.answer]) problems.push(`${s.id}: у «${i.answer}» нет вариантов на слух (SOUND_DECOYS)`);
+      for (const d of i.distractors ?? []) if (sound(d) === sound(i.answer)) problems.push(`${s.id}: «${d}» звучит как «${i.answer}»`);
+    }
+
+// Чтение русскими буквами: ударение на том же слоге, что в греческом (считаем с конца слова). Безударная ι/η/υ/ει/οι
+// перед гласной может слиться с ней в один слог («ья», «ьо») — тогда подходит и счёт без неё.
+const VOWEL = /[αεηιουω]/;
+const GLIDE = new Set(['ι', 'η', 'υ', 'ει', 'οι']);
+function greekStress(word: string): number[] {
+  const g = glyphs(word);
+  const vowels: { unit: string; acc: boolean }[] = [];
+  for (let i = 0; i < g.length; i++) {
+    const a = g[i]!;
+    const b = g[i + 1];
+    if (!VOWEL.test(a.base)) continue;
+    if (b && PAIRS.has(a.base + b.base) && !a.accent && !b.diaeresis) {
+      vowels.push({ unit: a.base + b.base, acc: b.accent });
+      i++;
+    } else vowels.push({ unit: a.base, acc: a.accent });
+  }
+  const at = vowels.findIndex((v) => v.acc);
+  if (at < 0) return [];
+  const fused = vowels.filter((v, i) => !(i < vowels.length - 1 && !v.acc && GLIDE.has(v.unit) && VOWEL.test(vowels[i + 1]!.unit[0]!)));
+  return [vowels.length - at, fused.length - fused.findIndex((v) => v.acc)];
+}
+function readingStress(reading: string): number | null {
+  const seq: boolean[] = [];
+  for (const c of reading.toLowerCase().normalize('NFD')) {
+    if (c === '\u0301' && seq.length) seq[seq.length - 1] = true;
+    else if ('аеёиоуыэюя'.includes(c)) seq.push(false);
+  }
+  const at = seq.indexOf(true);
+  return at < 0 ? null : seq.length - at;
+}
+const split = (t: string) => t.split(/[\s,.!;?—[\]]+/).filter(Boolean);
+/** Все пары «греческий — чтение» в данных алфавита (слово к слову). */
+function readings(node: unknown, out: [string, string][] = []): [string, string][] {
+  if (Array.isArray(node)) node.forEach((x) => readings(x, out));
+  else if (node && typeof node === 'object') {
+    const r = node as Record<string, unknown>;
+    if (typeof r.reading === 'string' && typeof r.greek === 'string') {
+      const gw = split((r.plain as string | undefined) ?? r.greek);
+      const rw = split(r.reading);
+      if (gw.length === rw.length) gw.forEach((w, i) => out.push([w, rw[i]!]));
+    }
+    Object.values(r).forEach((v) => typeof v === 'object' && readings(v, out));
+  }
+  return out;
+}
+for (const [greek, reading] of readings([READING_COURSE, COMBINATIONS, LETTERS, STRESS_EXAMPLES])) {
+  const g = greekStress(greek);
+  const r = readingStress(reading);
+  if (g.length && r !== null && !g.includes(r)) problems.push(`ударение в чтении: «${greek}» — [${reading}]`);
 }
 
 const all = [...known].filter((u) => u.length === 1);

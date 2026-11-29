@@ -5,6 +5,7 @@ import { readExamResult } from '@/features/exam';
 import { progressKey, useLessonProgress } from '@/features/lesson-progress';
 import { routes } from '@/shared/config/routes';
 import { useFocusMode } from '@/shared/lib/focus-mode';
+import { StepNavContext, useStepNavHost } from '@/shared/lib/step-nav';
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs';
 import { Button, buttonClassName } from '@/shared/ui/button';
 import { Callout } from '@/shared/ui/callout';
@@ -149,8 +150,12 @@ function Step({ step, index }: { step: LessonStep; index: number }) {
     window.scrollTo({ top: 0 });
   };
   const notes = notesAfter(step.id);
+  // Упражнение из нескольких вопросов листает их этими же кнопками (shared/lib/step-nav).
+  const { inner, host, nextRef } = useStepNavHost();
+  const goBack = () => navigate(index > 0 ? routes.alphabetStep(index) : routes.alphabet(), { replace: index > 0 });
 
   return (
+    <StepNavContext.Provider value={host}>
     <div className={styles.stepPage}>
       <header className={styles.stepHead}>
         <Breadcrumbs items={[HISTORY, PROLOGUE, { label: step.title }]} />
@@ -184,20 +189,15 @@ function Step({ step, index }: { step: LessonStep; index: number }) {
       )}
 
       <nav className={styles.stepNav}>
-        {index > 0 ? (
-          <Link to={routes.alphabetStep(index)} replace className={styles.prev}>
-            <Arrow direction="left" /> Назад
-          </Link>
-        ) : (
-          <Link to={routes.alphabet()} className={styles.prev}>
-            <Arrow direction="left" /> К прологу
-          </Link>
-        )}
-        <Button onClick={goNext}>
-          {last ? 'Конец пролога' : 'Дальше'} <Arrow />
+        <button type="button" className={`${styles.prev} ${styles.prevButton}`} onClick={inner?.back ?? goBack}>
+          <Arrow direction="left" /> {inner?.back || index > 0 ? 'Назад' : 'К прологу'}
+        </button>
+        <Button ref={nextRef} onClick={inner?.next ?? goNext} disabled={inner?.nextDisabled}>
+          {!inner?.next && last ? 'Конец пролога' : 'Дальше'} <Arrow />
         </Button>
       </nav>
     </div>
+    </StepNavContext.Provider>
   );
 }
 

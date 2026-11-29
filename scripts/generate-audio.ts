@@ -140,6 +140,17 @@ function collectTexts(): Set<string> {
   return texts;
 }
 
+/**
+ * Что отдать синтезу вместо текста, если голос читает его неверно (на экране и в манифесте — исходный текст).
+ * Пополняйте, когда владелец слышит ошибку; вариант — проверенный на слух.
+ */
+const SPEAK_AS: Record<string, string> = {
+  // Отдельное слово голос читает «исите»; с точкой — верно «и́стэ» (проверено владельцем, 2026-11-29).
+  είστε: 'Είστε.',
+  Είστε: 'Είστε.',
+};
+const synthText = (text: string) => SPEAK_AS[text] ?? text;
+
 function fileNameFor(text: string): string {
   return `${createHash('sha1').update(`${VOICE}|${RATE}|${text}`).digest('hex').slice(0, 16)}.mp3`;
 }
@@ -179,10 +190,10 @@ async function main() {
   const todo: Job[] = [];
 
   for (const text of texts) {
-    const file = fileNameFor(text);
+    const file = fileNameFor(synthText(text));
     manifest[text] = file;
     const out = path.join(OUT_DIR, file);
-    if (force || !hasAudio(out)) todo.push({ text, out });
+    if (force || !hasAudio(out)) todo.push({ text: synthText(text), out });
   }
 
   console.log(`Фраз: ${texts.length}, нужно сгенерировать: ${todo.length} (голос ${VOICE}, скорость ${RATE})`);

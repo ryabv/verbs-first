@@ -43,6 +43,7 @@
 .resultBad { background: var(--danger-soft); color: var(--danger); }
 .note { margin-top: 0.3rem; color: var(--text); font-size: 0.95rem; }
 .next { margin-top: 1rem; }
+.again { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .finish { font-size: 1.1rem; font-weight: 600; color: var(--success); margin-bottom: 1rem; }
 
 @media (max-width: 600px) {

@@ -7,6 +7,7 @@
 .lineBtn:hover { border-bottom-color: var(--accent); color: var(--accent); }
 .lineBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .lineOpen { color: var(--olive); }
+.lineOpen:hover { color: var(--olive); }
 
 /* Записка: листок чуть повёрнут. */
 .note { background: var(--warning-soft); transform: rotate(-0.6deg); box-shadow: 0 2px 0 var(--border-strong); }

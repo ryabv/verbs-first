@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { QuizItem } from '@/entities/alphabet';
 import { SpeakButton } from '@/features/pronounce';
 import { speak, useSpeechPending } from '@/shared/lib/speech';
+import { useStepNav, type InnerNav } from '@/shared/lib/step-nav';
 import { SpeakerIcon } from '@/shared/ui/icon';
 import { Button } from '@/shared/ui/button';
 import { ProgressBar } from '@/shared/ui/progress-bar';
@@ -35,62 +36,108 @@ interface Props {
   listen?: boolean;
 }
 
-/** Тренажёр с вариантами: каждый вопрос до верного ответа, ошибка возвращается через пару вопросов. */
+/** Показанный вопрос: какой и что выбрано (null — ещё без ответа или пропущен). */
+interface Shown {
+  item: number;
+  picked: string | null;
+  options: string[];
+}
+
+/** Начало круга: вопросы вперемешку (все или только `only` — повтор ошибок), первый — на экране. */
+function start(items: readonly QuizItem[], only?: readonly number[]) {
+  const queue = shuffle(only ?? items.map((_, i) => i));
+  const log: Shown[] = queue[0] === undefined ? [] : [{ item: queue[0], picked: null, options: optionsFor(items[queue[0]]!, items) }];
+  /** missed — вопросы, где была хоть одна ошибка (для «Повторить ошибки»). */
+  return { queue, log, cursor: 0, mistakes: 0, solved: 0, total: queue.length, missed: [] as number[] };
+}
+
+/**
+ * Тренажёр с вариантами: каждый вопрос до верного ответа, ошибка возвращается через пару вопросов. Внутри шага курса
+ * «Назад» / «Дальше» страницы листают вопросы (`useStepNav`): назад — к прошлому вопросу с его ответом; «Дальше»
+ * неактивна, пока вопрос без ответа.
+ */
 export function ChoiceQuiz({ items, question, onComplete, listen = false }: Props) {
   const [round, setRound] = useState(0);
-  const [queue, setQueue] = useState(() => shuffle(items.map((_, i) => i)));
-  const [mistakes, setMistakes] = useState(0);
-  const [attempt, setAttempt] = useState(0);
-
-  const restart = () => {
-    setQueue(shuffle(items.map((_, i) => i)));
-    setMistakes(0);
+  const [st, setSt] = useState(() => start(items));
+  const { log, cursor, mistakes, solved, total, missed } = st;
+  const shown = log[cursor];
+  const last = cursor === log.length - 1;
+  const restart = (only?: readonly number[]) => {
+    setSt(start(items, only));
     setRound((r) => r + 1);
   };
 
-  const resolve = (correct: boolean) => {
-    const [head, ...rest] = queue;
-    if (head === undefined) return;
-    if (correct) {
-      setQueue(rest);
-      if (rest.length === 0) onComplete?.();
-    } else {
-      const at = Math.min(RETRY_GAP - 1, rest.length);
-      setQueue([...rest.slice(0, at), head, ...rest.slice(at)]);
-      setMistakes((m) => m + 1);
-    }
-    setAttempt((a) => a + 1);
+  const pick = (option: string) => {
+    if (!shown || shown.picked !== null || !last) return;
+    const right = option === items[shown.item]!.answer;
+    // queue[0] — текущий вопрос; ошибка — он вернётся через пару вопросов.
+    const rest = st.queue.slice(1);
+    const at = Math.min(RETRY_GAP - 1, rest.length);
+    setSt({
+      ...st,
+      log: log.with(cursor, { ...shown, picked: option }),
+      queue: right ? st.queue : [shown.item, ...rest.slice(0, at), shown.item, ...rest.slice(at)],
+      solved: solved + (right ? 1 : 0),
+      mistakes: mistakes + (right ? 0 : 1),
+      missed: right || missed.includes(shown.item) ? missed : [...missed, shown.item],
+    });
+    nav?.focusNext();
   };
 
-  const current = queue[0];
-  const done = items.length - queue.length;
+  const stepNav = useMemo((): InnerNav | null => {
+    if (!shown) return log.length > 0 ? { back: () => setSt({ ...st, cursor: log.length - 1 }) } : null;
+    const back = cursor > 0 ? () => setSt({ ...st, cursor: cursor - 1 }) : undefined;
+    if (cursor < log.length - 1) return { back, next: () => setSt({ ...st, cursor: cursor + 1 }) };
+    const next = () => {
+      const after = st.queue.slice(1);
+      const head = after[0];
+      if (head === undefined) onComplete?.();
+      setSt({
+        ...st,
+        queue: after,
+        log: head === undefined ? log : [...log, { item: head, picked: null, options: optionsFor(items[head]!, items) }],
+        cursor: cursor + 1,
+      });
+    };
+    return { back, next, nextDisabled: shown.picked === null };
+  }, [st, log, cursor, shown, items, onComplete]);
+  const nav = useStepNav(stepNav);
 
   return (
     <div className={styles.quiz}>
       <div className={styles.progress}>
-        <ProgressBar value={done / items.length} />
+        <ProgressBar value={solved / total} />
         <span>
-          {done} / {items.length}
+          {solved} / {total}
         </span>
       </div>
 
-      {current === undefined ? (
+      {!shown ? (
         <div className={styles.card}>
           <div className={styles.finish}>
             Готово! {mistakes === 0 ? 'Без единой ошибки.' : `Ошибок по ходу: ${mistakes}.`}
           </div>
-          <Button variant="secondary" onClick={restart}>
-            Ещё раз
-          </Button>
+          <div className={styles.again}>
+            {missed.length > 0 && (
+              <Button variant="secondary" onClick={() => restart(missed)}>
+                Повторить ошибки: {missed.length}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => restart()}>
+              {missed.length > 0 ? 'Всё заново' : 'Ещё раз'}
+            </Button>
+          </div>
         </div>
       ) : (
         <Question
-          key={`${round}-${attempt}`}
-          item={items[current]!}
-          all={items}
+          key={`${round}-${cursor}`}
+          item={items[shown.item]!}
+          options={shown.options}
+          picked={shown.picked}
           question={question}
           listen={listen}
-          onResult={resolve}
+          onPick={pick}
+          onNext={nav ? undefined : stepNav?.next}
         />
       )}
     </div>
@@ -99,17 +146,20 @@ export function ChoiceQuiz({ items, question, onComplete, listen = false }: Prop
 
 interface QuestionProps {
   item: QuizItem;
-  all: readonly QuizItem[];
+  options: readonly string[];
+  picked: string | null;
   question: string;
   listen: boolean;
-  onResult: (correct: boolean) => void;
+  onPick: (option: string) => void;
+  /** Своя кнопка «Дальше» — когда упражнение не внутри шага с общей навигацией. */
+  onNext?: () => void;
 }
 
-function Question({ item, all, question, listen, onResult }: QuestionProps) {
-  const [options] = useState(() => optionsFor(item, all));
-  const [picked, setPicked] = useState<string | null>(null);
+function Question({ item, options, picked, question, listen, onPick, onNext }: QuestionProps) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const correct = picked === item.answer;
+  // Вернулись к отвеченному вопросу — не озвучиваем заново сами.
+  const [answeredBefore] = useState(picked !== null);
 
   useEffect(() => {
     if (picked) nextRef.current?.focus();
@@ -119,8 +169,8 @@ function Question({ item, all, question, listen, onResult }: QuestionProps) {
   const pending = useSpeechPending(listen ? speakText : undefined);
   // На слух: слово звучит сразу при появлении вопроса.
   useEffect(() => {
-    if (listen) void speak(speakText);
-  }, [listen, speakText]);
+    if (listen && !answeredBefore) void speak(speakText);
+  }, [listen, speakText, answeredBefore]);
 
   return (
     <div className={styles.card}>
@@ -156,7 +206,7 @@ function Question({ item, all, question, listen, onResult }: QuestionProps) {
               className={`${styles.option} ${state}`}
               lang={listen ? 'el' : undefined}
               disabled={picked !== null}
-              onClick={() => setPicked(option)}
+              onClick={() => onPick(option)}
             >
               {option}
             </button>
@@ -170,9 +220,11 @@ function Question({ item, all, question, listen, onResult }: QuestionProps) {
             <strong>{correct ? 'Верно!' : `Правильно: ${item.answer}`}</strong>
             {item.note && <div className={styles.note}>{item.note}</div>}
           </div>
-          <Button ref={nextRef} className={styles.next} onClick={() => onResult(correct)}>
-            Дальше
-          </Button>
+          {onNext && (
+            <Button ref={nextRef} className={styles.next} onClick={onNext}>
+              Дальше
+            </Button>
+          )}
         </>
       )}
     </div>
