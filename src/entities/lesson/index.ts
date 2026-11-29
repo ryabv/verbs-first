@@ -20,7 +20,10 @@ export type {
   LessonBranch,
   TableScope,
   VocabGroup,
+  VocabItem,
+  TileItem,
 } from './model/types';
+export { SCENE_LESSONS } from './data/scenes';
 export { getLesson, getLessonCatalog, knownVerbIds } from './api/lessonApi';
 export { lessonBranches, lessonPath, lessonStages, sectionOf, stageOfStep, type LessonStage, type PathSection } from './lib/path';
 export { GrammarSectionView } from './ui/GrammarSectionView';

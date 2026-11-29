@@ -12,6 +12,7 @@ const LOOK_LABELS: Record<TextLook, string> = {
   postcard: 'Открытка',
   announcement: 'Объявление',
   sign: 'Табличка',
+  dialogue: 'Сценка',
 };
 
 interface Props {
@@ -69,7 +70,7 @@ export function TextReader({ sentences, look, renderWord }: Props) {
               <li key={i}>
                 <span className={styles.checkGreek}>{renderWord(s.greek, s.russian)}</span>
                 <SpeakButton text={s.greek} />
-                <span className={styles.checkReading}>[{s.reading}]</span>
+                {s.reading && <span className={styles.checkReading}>[{s.reading}]</span>}
                 <span className={styles.checkRussian}>{s.russian}</span>
               </li>
             ) : null,

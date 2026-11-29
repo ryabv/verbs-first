@@ -1,5 +1,6 @@
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLocation } from 'react-router';
 import { AlphabetPage } from '@/pages/alphabet';
+import { UrokPage } from '@/pages/urok';
 import { CardsPage } from '@/pages/cards';
 import { DayRoute, TodayPage } from '@/pages/daily';
 import { HomePage } from '@/pages/home';
@@ -43,6 +44,8 @@ const router = createBrowserRouter([
       { path: '/profile/collection', element: <CollectionPage /> },
       { path: '/lessons', element: <HomePage /> },
       { path: '/lesson/:lessonId', element: <LessonPage /> },
+      { path: '/urok/:lessonId', element: <UrokPage /> },
+      { path: '/urok/:lessonId/:step', element: <UrokPage /> },
       { path: '/cards', element: <CardsPage /> },
       { path: '/today', element: <TodayPage /> },
       { path: '/today/:date', element: <DayRoute /> },

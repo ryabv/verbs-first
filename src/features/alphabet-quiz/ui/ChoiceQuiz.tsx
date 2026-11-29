@@ -183,10 +183,10 @@ function Question({ item, options, picked, question, listen, onPick, onNext }: Q
           {picked && <span lang="el">{item.prompt}</span>}
         </div>
       ) : (
-        <div className={styles.prompt} lang="el">
+        <div className={styles.prompt} lang={/[α-ωά-ώ]/i.test(item.prompt) ? "el" : undefined}>
           {item.prompt}
           {/* Озвучка — только после ответа, иначе она подсказывает. */}
-          {picked && <SpeakButton text={speakText} />}
+          {picked && speakText && <SpeakButton text={speakText} />}
         </div>
       )}
 

@@ -23,6 +23,8 @@ export const KIND_LABELS: Record<StepKind, string> = {
   ladder: 'Читаем слова',
   choice: 'Практика',
   build: 'Собери слово',
+  vocab: 'Слова',
+  tiles: 'Собери фразу',
   order: 'Практика',
   rules: 'Читаем',
   text: 'Текст',

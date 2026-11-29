@@ -132,3 +132,4 @@ button.rungCard:focus-visible { outline: 2px solid var(--accent); outline-offset
 }
 
 .again { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wordTile { width: auto; min-width: 2.6rem; padding: 0 0.8rem; font-size: 1.15rem; }

@@ -3,7 +3,7 @@
  * Запуск: pnpm lexicon:check. Непокрытые слова — дописать в src/entities/dictionary/data/words.ts.
  */
 import { COMBINATIONS, LETTERS, READING_COURSE, STRESS_EXAMPLES } from '@/entities/alphabet';
-import { getLesson, getLessonCatalog, type Lesson } from '@/entities/lesson';
+import { getLesson, getLessonCatalog, SCENE_LESSONS, type Lesson } from '@/entities/lesson';
 import { LIBRARY_TEXTS } from '@/entities/library';
 import { DICTIONARY } from '@/entities/dictionary';
 import { GRAMMAR_TOPICS } from '@/entities/grammar';
@@ -84,6 +84,18 @@ for (const s of [...READING_COURSE.steps, ...READING_COURSE.branches.flatMap((b)
   if (s.kind === 'letters') s.letters.forEach((l) => add(l.example.greek));
   if (s.kind === 'story') [...(s.examples ?? []), ...(s.words ?? [])].forEach((p) => add(p.greek));
 }
+
+// Уроки-сценки: всё греческое — слова, примеры, правило, задания (и неверные варианты), сценка, образец.
+for (const lesson of SCENE_LESSONS)
+  for (const s of lesson.steps) {
+    if (s.kind === 'vocab') s.items.forEach((i) => (i.kind !== 'verb' && texts.push(i.greek.replace(/…$/, '')), i.example && texts.push(i.example.greek)));
+    if (s.kind === 'story') [...s.paragraphs.flatMap(greekIn), ...(s.examples ?? []).map((e) => e.greek)].forEach((t) => texts.push(t));
+    if (s.kind === 'choice')
+      s.items.forEach((q) => [q.prompt.split(' — ')[0]!.replace('___', ''), q.answer, ...(q.distractors ?? [])].filter((t) => !/[а-яё]/i.test(t)).forEach((t) => texts.push(t)));
+    if (s.kind === 'tiles') s.items.forEach((t) => texts.push(t.greek, ...t.decoys));
+    if (s.kind === 'text') s.sentences.forEach((p) => texts.push(p.greek));
+    if (s.kind === 'composition') s.composition.sample.forEach((p) => texts.push(p.greek));
+  }
 
 const missing = new Map<string, number>();
 for (const t of texts) {

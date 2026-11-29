@@ -24,6 +24,8 @@ import { WORD_QUIZ } from '@/entities/alphabet/data/quiz';
 import { STRESS_EXAMPLES } from '@/entities/alphabet/data/stress';
 import { DICTIONARY } from '@/entities/dictionary/data/words';
 import { getLesson, getLessonCatalog } from '@/entities/lesson/api/lessonApi';
+import { SCENE_LESSONS } from '@/entities/lesson/data/scenes';
+import { getVerb } from '@/entities/verb/lib/getVerbs';
 import { LIBRARY_TEXTS } from '@/entities/library/data/texts';
 import { GRAMMAR_TOPICS } from '@/entities/grammar/data/topics';
 import { STORY_CHAPTERS } from '@/entities/story/data/chapters';
@@ -70,6 +72,24 @@ function collectTexts(): Set<string> {
     if (step.kind === 'choice') step.items.forEach((q) => !/[а-яё]/i.test(q.prompt) && add(q.speak ?? q.prompt));
     if (step.kind === 'story') [...(step.examples ?? []), ...(step.words ?? [])].forEach((p) => add(p.greek));
   }
+
+  // Уроки-сценки: слова (глагол — словарная форма), примеры, правило, задания, сценка, образец «своего».
+  for (const lesson of SCENE_LESSONS)
+    for (const step of lesson.steps) {
+      if (step.kind === 'vocab')
+        for (const item of step.items) {
+          add(item.kind === 'verb' ? (getVerb(item.verbId)?.lemma ?? '') : item.greek.replace(/…$/, ''));
+          if (item.example) add(item.example.greek);
+        }
+      if (step.kind === 'story') step.examples?.forEach((e) => add(e.greek));
+      if (step.kind === 'choice') step.items.forEach((q) => q.speak !== '' && !/[а-яё]/i.test(q.speak ?? q.prompt) && add(q.speak ?? q.prompt));
+      if (step.kind === 'tiles') step.items.forEach((t) => add(t.greek));
+      if (step.kind === 'text') {
+        step.sentences.forEach((p) => add(p.greek));
+        add(step.sentences.map((p) => p.greek).join(' '));
+      }
+      if (step.kind === 'composition') step.composition.sample.forEach((p) => add(p.greek));
+    }
 
   for (const { id, available } of getLessonCatalog()) {
     const lesson = available ? getLesson(id) : undefined;

@@ -454,8 +454,14 @@ docs/curriculum.md                 план всех 16 уроков (глаго
   `/alphabet/note/:id`, на прогресс не влияют.
   Шаги курса — виды `letters`, `syllables`, `ladder`, `choice` (`listen` — «услышь и выбери»),
   `build`, `text` (`look`: записка/открытка/объявление/табличка), `order`, `rules` в общем `LessonStep`; рисует их `pages/alphabet/ui/ReadingStep`.
-  Кнопки шага одни: `shared/lib/step-nav` — страница держит хост (`useStepNavHost`), `ChoiceQuiz` и `BuildWord` через
-  `useStepNav` листают ими свои вопросы; вне шага (страница «Буквы», Storybook) рисуют свою «Дальше».
+  Кнопки шага одни: `shared/lib/step-nav` — страница держит хост (`useStepNavHost`), `ChoiceQuiz`, `BuildWord` и `PhraseTiles` через
+  `useStepNav` листают ими свои вопросы (их `onComplete` должен быть стабильным — `useCallback`, иначе навигация зациклится); вне шага (страница «Буквы», Storybook) рисуют свою «Дальше».
+- **Уроки-сценки** ([docs/product/lessons.md](product/lessons.md)): `entities/lesson/data/scenes.ts` → `SCENE_LESSONS`
+  (тип `Course`, урок N = индекс + 1). Новые виды шагов: `vocab` (`VocabItem`: глагол по `verbId` — формы из словаря глаголов,
+  или слово/выражение явно, с примером) и `tiles` (`TileItem`: русская фраза → греческая из плиток, `decoys` — лишние);
+  `text` с `look: 'dialogue'` и пустым `reading` — сценка. Страницы — `pages/urok` (`/urok/:n`, `/urok/:n/:step`),
+  прогресс — `progressKey.scene(n)`, слова шагов `vocab` — в набор карточек с id урока. Греческое уроков-сценок
+  входит в `pnpm lexicon:check` и `pnpm audio`.
   Неверные варианты «услышь и выбери» — явные, похожие на слух (`SOUND_DECOYS`: другое ударение, гласная, близкая
   согласная; без омофонов), «как читается» — ближайшие по написанию слова этапа (`readItems`). `pnpm reading:check` —
   в словах этапа только пройденные буквы и сочетания (ударение на первой гласной и διαλυτικά разбивают пару), у каждого

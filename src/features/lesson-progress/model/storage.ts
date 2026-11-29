@@ -14,6 +14,8 @@ export const progressKey = {
   lesson: (lessonId: number) => `lesson:${lessonId}`,
   /** Курс чтения («Урок 0»): этапы алфавита на карте. */
   reading: 'reading',
+  /** Урок-сценка (docs/product/lessons.md). */
+  scene: (n: number) => `scene:${n}`,
 };
 
 const lessons = table('lesson_progress');

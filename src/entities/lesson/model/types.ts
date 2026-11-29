@@ -126,8 +126,23 @@ export interface LetterIntro {
   example: ReadingExample;
 }
 
-/** Вид текста курса чтения: записка, открытка, объявление, табличка. */
-export type TextLook = 'note' | 'postcard' | 'announcement' | 'sign';
+/** Вид текста: записка, открытка, объявление, табличка; сценка урока — диалог. */
+export type TextLook = 'note' | 'postcard' | 'announcement' | 'sign' | 'dialogue';
+
+/**
+ * Новое слово урока-сценки (docs/product/lessons.md): глагол — по id из словаря глаголов (формы берутся оттуда),
+ * слово или выражение — явно, с коротким примером не из сценки.
+ */
+export type VocabItem =
+  | { kind: 'verb'; verbId: string; example?: Phrase }
+  | { kind: 'word' | 'phrase'; greek: string; russian: string; example?: Phrase };
+
+/** Собрать фразу из плиток-слов: русская фраза → греческая; decoys — лишние слова-ловушки. */
+export interface TileItem {
+  russian: string;
+  greek: string;
+  decoys: string[];
+}
 
 /** Слог: как пишется и как читается. */
 export type Syllable = [greek: string, reading: string];
@@ -174,6 +189,11 @@ export type LessonStep =
   | (StepBase & { kind: 'text'; look: TextLook; sentences: ReadingExample[] })
   /** Алфавит по порядку. */
   | (StepBase & { kind: 'order' })
+  // ---- урок-сценка ----
+  /** Новые глаголы и слова урока: перевод, озвучка, формы глагола, пример. */
+  | (StepBase & { kind: 'vocab'; items: VocabItem[] })
+  /** Собрать фразу из плиток-слов. */
+  | (StepBase & { kind: 'tiles'; items: TileItem[] })
   /** Правила ударения и знаков. */
   | (StepBase & { kind: 'rules' });
 

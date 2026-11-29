@@ -17,6 +17,10 @@
 .postcard .text { padding-right: 3.2rem; }
 /* Объявление: сдержанная плашка. */
 .announcement { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+/* Сценка урока: спокойный лист, строки диалога — с отступом. */
+.dialogue { background: var(--surface-muted); }
+.dialogue .text { font-size: 1.25rem; line-height: 1.6; }
+.dialogue .line + .line { margin-top: 0.35rem; }
 /* Табличка: толстая рамка, как на стенде. */
 .sign { background: var(--bg); border: 3px solid var(--text-muted); }
 

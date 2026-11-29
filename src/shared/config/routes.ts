@@ -8,6 +8,9 @@ export const routes = {
   /** Список уроков: из шапки убран, страницы уроков — по прямым ссылкам. */
   lessons: () => '/lessons',
   lesson: (id: number | string) => `/lesson/${id}`,
+  /** Урок-сценка (docs/product/lessons.md): оглавление и шаг (номер с 1). */
+  urok: (n: number) => `/urok/${n}`,
+  urokStep: (n: number, step: number) => `/urok/${n}/${step}`,
   /** Пролог «Греческий алфавит» (курс чтения): оглавление; шаг — номер с 1; заметка Анны — по id. */
   alphabet: () => '/alphabet',
   alphabetStep: (n: number) => `/alphabet/${n}`,
