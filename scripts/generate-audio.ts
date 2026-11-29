@@ -79,6 +79,7 @@ function collectTexts(): Set<string> {
       if (step.kind === 'vocab')
         for (const item of step.items) {
           add(item.kind === 'verb' ? (getVerb(item.verbId)?.lemma ?? '') : item.greek.replace(/…$/, ''));
+          if (item.kind === 'verb') getVerb(item.verbId)?.greek.present.forEach((f) => add(f.split('/')[0]!));
           if (item.example) add(item.example.greek);
         }
       if (step.kind === 'story') step.examples?.forEach((e) => add(e.greek));

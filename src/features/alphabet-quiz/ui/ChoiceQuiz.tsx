@@ -34,6 +34,12 @@ interface Props {
   onComplete?: () => void;
   /** «Услышь и выбери»: вопрос звучит (prompt не показываем до ответа), варианты — по-гречески. */
   listen?: boolean;
+  /**
+   * Озвучка вопроса — сразу, а не после ответа: там, где звук не подсказывает ответ (уроки-сценки). Если в озвучке
+   * звучит сам ответ (пропуск в фразе), кнопка всё равно появится только после ответа. Курс чтения — без этого: там звук
+   * и есть ответ («как читается», «какой звук»).
+   */
+  speakBefore?: boolean;
 }
 
 /** Показанный вопрос: какой и что выбрано (null — ещё без ответа или пропущен). */
@@ -56,7 +62,7 @@ function start(items: readonly QuizItem[], only?: readonly number[]) {
  * «Назад» / «Дальше» страницы листают вопросы (`useStepNav`): назад — к прошлому вопросу с его ответом; «Дальше»
  * неактивна, пока вопрос без ответа.
  */
-export function ChoiceQuiz({ items, question, onComplete, listen = false }: Props) {
+export function ChoiceQuiz({ items, question, onComplete, listen = false, speakBefore = false }: Props) {
   const [round, setRound] = useState(0);
   const [st, setSt] = useState(() => start(items));
   const { log, cursor, mistakes, solved, total, missed } = st;
@@ -136,6 +142,7 @@ export function ChoiceQuiz({ items, question, onComplete, listen = false }: Prop
           picked={shown.picked}
           question={question}
           listen={listen}
+          speakBefore={speakBefore}
           onPick={pick}
           onNext={nav ? undefined : stepNav?.next}
         />
@@ -150,12 +157,13 @@ interface QuestionProps {
   picked: string | null;
   question: string;
   listen: boolean;
+  speakBefore: boolean;
   onPick: (option: string) => void;
   /** Своя кнопка «Дальше» — когда упражнение не внутри шага с общей навигацией. */
   onNext?: () => void;
 }
 
-function Question({ item, options, picked, question, listen, onPick, onNext }: QuestionProps) {
+function Question({ item, options, picked, question, listen, speakBefore, onPick, onNext }: QuestionProps) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const correct = picked === item.answer;
   // Вернулись к отвеченному вопросу — не озвучиваем заново сами.
@@ -185,8 +193,8 @@ function Question({ item, options, picked, question, listen, onPick, onNext }: Q
       ) : (
         <div className={styles.prompt} lang={/[α-ωά-ώ]/i.test(item.prompt) ? "el" : undefined}>
           {item.prompt}
-          {/* Озвучка — только после ответа, иначе она подсказывает. */}
-          {picked && speakText && <SpeakButton text={speakText} />}
+          {/* Озвучка — после ответа (иначе она подсказывает), а где не подсказывает — сразу. */}
+          {(picked || (speakBefore && !speakText.includes(item.answer))) && speakText && <SpeakButton text={speakText} />}
         </div>
       )}
 

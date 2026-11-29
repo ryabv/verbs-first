@@ -134,7 +134,13 @@ export type TextLook = 'note' | 'postcard' | 'announcement' | 'sign' | 'dialogue
  * слово или выражение — явно, с коротким примером не из сценки.
  */
 export type VocabItem =
-  | { kind: 'verb'; verbId: string; example?: Phrase }
+  | {
+      kind: 'verb';
+      verbId: string;
+      example?: Phrase;
+      /** Особый глагол: формы не делятся на основу и окончание — пометка и пояснение вместо подсветки окончаний. */
+      special?: string;
+    }
   | { kind: 'word' | 'phrase'; greek: string; russian: string; example?: Phrase };
 
 /** Собрать фразу из плиток-слов: русская фраза → греческая; decoys — лишние слова-ловушки. */
@@ -191,7 +197,14 @@ export type LessonStep =
   | (StepBase & { kind: 'order' })
   // ---- урок-сценка ----
   /** Новые глаголы и слова урока: перевод, озвучка, формы глагола, пример. */
-  | (StepBase & { kind: 'vocab'; items: VocabItem[] })
+  | (StepBase & {
+      kind: 'vocab';
+      items: VocabItem[];
+      /** Памятка окончаний над карточками глаголов: окончание — кто (лицо и число). */
+      endings?: { ending: string; who: string }[];
+      /** Строка под памяткой окончаний. */
+      endingsNote?: string;
+    })
   /** Собрать фразу из плиток-слов. */
   | (StepBase & { kind: 'tiles'; items: TileItem[] })
   /** Правила ударения и знаков. */

@@ -199,7 +199,7 @@ function StepBody({ step, deck, verbIds, draftKey, onGoal }: BodyProps) {
   const word = wordIn(deck);
   switch (step.kind) {
     case 'vocab':
-      return <VocabList items={step.items} deck={deck} />;
+      return <VocabList items={step.items} deck={deck} endings={step.endings} endingsNote={step.endingsNote} />;
     case 'story':
       return (
         <>
@@ -210,7 +210,7 @@ function StepBody({ step, deck, verbIds, draftKey, onGoal }: BodyProps) {
         </>
       );
     case 'choice':
-      return <ChoiceQuiz items={step.items} question={step.question} listen={step.listen} onComplete={onGoal} />;
+      return <ChoiceQuiz items={step.items} question={step.question} listen={step.listen} speakBefore onComplete={onGoal} />;
     case 'tiles':
       return <PhraseTiles items={step.items} onComplete={onGoal} />;
     case 'text':
