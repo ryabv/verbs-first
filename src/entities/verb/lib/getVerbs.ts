@@ -8,3 +8,8 @@ export function getVerb(id: string): Verb | undefined {
 export function getVerbs(ids: readonly string[]): Verb[] {
   return ids.map(getVerb).filter((v): v is Verb => Boolean(v));
 }
+
+/** Все глаголы таблицы. */
+export function allVerbs(): Verb[] {
+  return Object.values(VERBS);
+}

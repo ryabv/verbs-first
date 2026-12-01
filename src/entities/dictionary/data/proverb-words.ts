@@ -9,7 +9,7 @@ export const PROVERB_WORDS: DictEntry[] = [
   { greek: 'γεμίζω', russian: 'наполнять', forms: ['γεμίζει'] },
   { greek: 'βιάζομαι', russian: 'спешить', forms: ['βιάζεται'] },
   { greek: 'σκοντάφτω', russian: 'спотыкаться', forms: ['σκοντάφτει'] },
-  { greek: 'φαίνομαι', russian: 'быть видным; казаться', forms: ['φαίνεται'] },
+  { greek: 'φαίνομαι', russian: 'быть видным; казаться', forms: ['φαίνεται', 'φαίνονται'] },
   { greek: 'ρωτάω', russian: 'спрашивать', forms: ['ρωτώντας'] },
   { greek: 'τσακίζω', russian: 'ломать', forms: ['τσακίζει'] },
   { greek: 'ζυμώνω', russian: 'месить (тесто)', forms: ['ζυμώσει'] },

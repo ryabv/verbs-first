@@ -25,6 +25,7 @@ import { STRESS_EXAMPLES } from '@/entities/alphabet/data/stress';
 import { DICTIONARY } from '@/entities/dictionary/data/words';
 import { getLesson, getLessonCatalog } from '@/entities/lesson/api/lessonApi';
 import { SCENE_LESSONS } from '@/entities/lesson/data/scenes';
+import { TALES } from '@/entities/tale';
 import { getVerb } from '@/entities/verb/lib/getVerbs';
 import { LIBRARY_TEXTS } from '@/entities/library/data/texts';
 import { GRAMMAR_TOPICS } from '@/entities/grammar/data/topics';
@@ -71,6 +72,13 @@ function collectTexts(): Set<string> {
     if (step.kind === 'ladder' || step.kind === 'build') step.words.forEach((w) => add(w.plain ?? w.greek));
     if (step.kind === 'choice') step.items.forEach((q) => !/[а-яё]/i.test(q.prompt) && add(q.speak ?? q.prompt));
     if (step.kind === 'story') [...(step.examples ?? []), ...(step.words ?? [])].forEach((p) => add(p.greek));
+  }
+
+  // Сказки: слова сказки, каждая фраза и весь текст («Слушать всё»).
+  for (const tale of TALES) {
+    tale.words.forEach((w) => add(w.greek));
+    tale.sentences.forEach((p) => add(p.greek));
+    add(tale.sentences.map((p) => p.greek).join(' '));
   }
 
   // Уроки-сценки: слова (глагол — словарная форма), примеры, правило, задания, сценка, образец «своего».

@@ -1,9 +1,4 @@
-/* ---------- страницы истории и главы ---------- */
-.page { --page-x: 40px; max-width: var(--content-width); margin: 0 auto; padding: 0 var(--page-x) 48px; width: 100%; box-sizing: border-box; }
-.head { margin: 32px 0 20px; }
-.title { margin: 12px 0 0; font-size: 34px; }
 .subtitle { color: var(--text-muted); font-size: 1rem; }
-.head .subtitle { display: block; margin: 4px 0 0; }
 .kicker {
   margin: 16px 0 0;
   font-size: 0.8rem;
@@ -11,20 +6,12 @@
   letter-spacing: 0.06em;
   color: var(--text-subtle);
 }
-.lead { margin: 12px 0 0; color: var(--text-muted); line-height: 1.55; }
-/* Глава 1, новичок: пролог с алфавитом — по желанию. */
-.prologueHint { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius); background: var(--accent-soft); line-height: 1.5; }
 
 .tileIntro { margin: 0; font-size: 0.95rem; line-height: 1.5; color: var(--text-muted); }
-.tileProgress { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-subtle); }
-.tileBar { display: flex; flex: 1; min-width: 6rem; max-width: 12rem; }
-.tileBar > * { flex: 1; }
 .finished { color: var(--success); }
 
 /* ---------- карта острова ---------- */
 .mapPage { max-width: 1040px; margin: 0 auto; padding: 0 40px 48px; width: 100%; box-sizing: border-box; }
-.mapHead { padding-bottom: 0; }
-.mapHead .head { margin-bottom: 0; }
 .placeCard {
   margin: 16px 0 0;
   padding: 18px 20px;
@@ -48,7 +35,6 @@
 .cardTitle { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.2; color: var(--text); text-decoration: none; }
 .cardTitle:hover { color: var(--brand); }
 .cardActions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
-.allSteps { font-size: 0.9rem; }
 /* Карточка поверх 3D-карты: колонка (IslandMap) задаёт ей высоту, картинка ужимается
    (обрезается по краям, но не ниже 72px), вступление — до трёх строк. Прокрутки нет. */
 .onMap { position: relative; display: flex; flex-direction: column; overflow: hidden; }
@@ -160,128 +146,13 @@
   .findsBtn { margin: 0 0 2px; font-size: 0.8rem; }
   .onMap { padding: 14px 16px; }
   /* На телефоне картинка — полоса: карта над карточкой остаётся видна. */
-  .onMap .placeImage { width: calc(100% + 32px); margin: -14px -16px 6px; aspect-ratio: 16 / 6; }
+.onMap .placeImage { width: calc(100% + 32px); margin: -14px -16px 6px; aspect-ratio: 16 / 6; }
+
 }
 
 .fogNote { margin: 0; color: var(--text-muted); line-height: 1.5; }
-
-/* Находки: в карточке поверх карты список листается сам — он растёт с каждой главой. */
-/* Конец главы: находка — сцена с предметом и рядом текст; на телефоне — друг под другом. */
-.endFind {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 8px 24px;
-  margin: 8px 0 24px;
-  padding: 8px 20px 8px 8px;
-  border: 1px solid var(--parchment-edge);
-  border-radius: calc(var(--radius) * 2);
-  background: radial-gradient(circle at 25% 50%, var(--brand-soft), var(--parchment) 60%);
-}
-.endFindStage { height: 320px; }
-.endFindKicker { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
-.endFindTitle { margin: 4px 0 6px; font-size: 1.6rem; }
-@media (max-width: 720px) {
-  .endFind { grid-template-columns: 1fr; padding: 0 16px 16px; text-align: center; }
-  .endFindStage { height: 240px; }
-}
-/* Текст находки в конце главы. */
-.findDesc { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.45; color: var(--text-muted); }
-.findsHint { margin: 10px 0 0; font-size: 0.9rem; color: var(--text-subtle); }
 /* Находки на карте: обёртка тянется по карточке, полка прокручивается внутри, запас сверху — под тень при наведении. */
 .findsWrap { display: flex; flex-direction: column; min-height: 0; }
-/* Полка находок на карте: прокручивается внутри карточки, запас сверху — под тень при наведении. */
-.mapShelf { min-height: 0; overflow-y: auto; padding: 4px 4px 8px; margin: -4px -4px 0; }
-
-.chapterProgress { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; font-size: 0.9rem; color: var(--text-muted); }
-.chapterProgress > :first-child { flex: 1; max-width: 20rem; }
-.start { margin-top: 18px; }
-
-.steps { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--border); }
-.steps > li { border-bottom: 1px solid var(--border); }
-.stepLink { display: flex; align-items: center; gap: 14px; padding: 12px 4px; color: var(--text); text-decoration: none; }
-.stepLink:hover { background: var(--surface-muted); color: var(--brand); }
-.stepNum { flex: none; width: 1.8rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-subtle); }
-.stepName { flex: 1; }
-.stepKind { font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); }
-.stepDone { flex: none; color: var(--success); }
-/* Текущий шаг — «Вы здесь»; рассказ кота — с отступом под своим шагом. */
-.stepHere .stepLink { background: var(--accent-soft); }
-.here { display: inline-block; margin-left: 10px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.72rem; font-weight: 600; vertical-align: 0.1em; white-space: nowrap; }
-.taleRow .stepLink { padding-left: 2.4rem; font-size: 0.92rem; color: var(--text-muted); }
-.taleRow .stepNum { width: 1.4rem; color: var(--accent-strong); }
-.taleKind { background: none; border: 1px solid var(--border); color: var(--text-subtle); }
-.steps .stepNum:has(> [class]) { display: inline-flex; justify-content: flex-end; }
-.practice { margin: 20px 0 0; font-size: 0.9rem; color: var(--text-muted); }
-
-/* ---------- шаг: две панели ---------- */
-.stepPage { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 32px 40px; box-sizing: border-box; }
-.stepHead { display: flex; flex-direction: column; gap: 10px; margin: 0 0 20px; }
-
-.stepHead > ol { margin: 0; }
-/* Шаги главы: можно открыть любой. Пройденные — зелёные, текущий — залит. */
-
-/* Слева — объяснение, справа — текст (как редактор и мини-браузер в тренажёрах кода).
-   Текст листается вместе со страницей (без своей прокрутки — иначе обрезаются окна слов),
-   объяснение закреплено и остаётся на виду. */
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: start; padding-top: 20px; }
-.leftCol { grid-column: 1; grid-row: 1; min-width: 0; position: sticky; top: 16px; }
-.lessonPane { min-width: 0; }
-.textPane {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-/* Рукопись: пергамент в двойной рамке, картинка места тает в бумагу, меандр, книжный шрифт. */
-.manuscript {
-  padding: 0 28px 24px;
-  border: 1px solid var(--parchment-edge);
-  border-radius: var(--radius);
-  background: var(--parchment);
-  box-shadow: inset 0 0 0 5px var(--parchment), inset 0 0 0 6px var(--parchment-edge), 0 6px 22px rgb(0 0 0 / 0.18);
-  box-sizing: border-box;
-}
-/* Без overflow: hidden у рукописи — иначе окно слова обрезается её краем; скругляем саму картинку. */
-.manuscriptImage {
-  display: block;
-  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
-  width: calc(100% + 56px);
-  height: 150px;
-  margin: 0 -28px;
-  object-fit: cover;
-  object-position: center 60%;
-  /* Маске важна только прозрачность — цвет любой. */
-  -webkit-mask-image: linear-gradient(to bottom, var(--text) 55%, transparent);
-  mask-image: linear-gradient(to bottom, var(--text) 55%, transparent);
-}
-.manuscriptMeander { height: 10px; margin: 18px 0 18px; background: var(--brand); opacity: 0.45; }
-.manuscriptImage + .manuscriptMeander { margin-top: -6px; }
-.manuscript .text { font-family: var(--font-display); font-size: 1.28rem; line-height: 1.5; }
-.bookText { font-family: var(--font-display); font-size: 1.2rem; }
-.endText { margin-top: 8px; }
-
-/* Страница главы: картинка места и картуш с названием поверх её нижнего края. */
-.hero { margin: 16px 0 0; }
-.heroImage { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; border-radius: var(--radius); }
-.heroPlate {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: min(560px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 12px 22px;
-  border: 1px solid var(--parchment-edge);
-  border-radius: var(--radius);
-  background: var(--parchment);
-  box-shadow: inset 0 0 0 4px var(--parchment), inset 0 0 0 5px var(--parchment-edge), 0 8px 24px rgb(0 0 0 / 0.3);
-  text-align: center;
-}
-.heroImage + .heroPlate { margin-top: -56px; }
-.heroPlate .kicker, .heroPlate .title { margin: 0; }
-.heroPlate .cartoucheMeander { margin: 2px 0; }
-.heroPlate + .lead { margin-top: 20px; }
 
 /* Телефон: картинка — во всю ширину и под шторку (вырез экрана), стрелка «назад» — поверх неё. */
 @media (max-width: 720px) {
@@ -291,245 +162,11 @@
   .chapterHead .heroImage { aspect-ratio: auto; height: calc(min(62vw, 300px) + var(--safe-top, 0px)); border-radius: 0; }
 }
 
-.stepTitle { margin: 0 0 12px; font-size: 1.7rem; }
-.para { margin: 0 0 12px; line-height: 1.6; }
-/* Окончание, основа — не слово: моноширинно, без перевода. */
-.frag { font-family: var(--font-mono); font-size: 0.92em; padding: 0 3px; border-radius: 3px; background: var(--surface-muted); color: var(--brand); }
-
-/* Текст главы */
-.text { display: flex; flex-direction: column; font-size: 1.12rem; line-height: 1.75; }
-.sentence { margin: 0 0 6px; }
-.outside { color: var(--text-subtle); }
-.current {
-  /* Мягко: текст обычного цвета и тонкая черта на полях — без плашки, текст не сдвигается. */
-  border-left: 2px solid var(--brand);
-  color: var(--text);
-  scroll-margin: 24px;
-}
-.expand { display: none; }
-/* Куски текста по шагам: номер шага висит на полях (как номер стиха), нажатие на чужой кусок открывает его шаг. */
-.fragment, .current { position: relative; margin: 4px 0 10px -14px; padding-left: calc(14px + 1.9em); }
-.fragment { border-left: 2px solid transparent; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
-.fragment:hover { border-left-color: var(--parchment-edge); color: var(--text-muted); }
-.stepMark {
-  position: absolute;
-  left: 8px;
-  /* Знак по центру первой строки: строка — 1.7em родителя ≈ 2.1em своего шрифта (0.8em). */
-  margin-top: -0.05em;
-  display: block;
-  width: 2.2em;
-  height: 2.2em;
-  font-family: var(--font-display);
-  font-size: 0.8em;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--text-subtle);
-  text-decoration: none;
-  transition: color 0.15s;
-}
-/* Венок и цифра — два слоя на весь знак; цифра по центру и по горизонтали, и по вертикали. */
-.stepLaurel { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--olive); opacity: 0.75; }
-.markNum { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-a.stepMark:hover, .fragment:hover .stepMark { color: var(--brand); }
-.stepMarkDone, a.stepMarkDone:hover, .fragment:hover .stepMarkDone { color: var(--olive); }
-.stepMarkCurrent, .stepMarkCurrent.stepMarkDone { color: var(--brand); }
-.markNum { font-size: 1.15em; }
-.stepMarkDone .markNum { font-size: 1em; }
-.gapLater { border-bottom-color: var(--border-strong); color: var(--text-subtle); font-weight: 400; }
-.filled { color: var(--success); font-weight: 600; }
-/* Название главы над текстом. На телефоне — только вместе со всем текстом (как и остальные куски). */
-.textHead { margin: 0 0 12px; }
-.textTitle { margin: 0; font-size: 1.5rem; line-height: 1.3; }
-.endTitle { margin: 16px 0 8px; }
-/* Перевод предложения — по кнопке рядом с озвучкой (вид как у неё). */
-.translateBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.8em;
-  height: 1.8em;
-  padding: 0;
-  font-size: 1rem;
-  background: none;
-  border: none;
-  border-radius: 50%;
-  margin-left: 2px;
-  color: var(--text-subtle);
-  cursor: pointer;
-  vertical-align: middle;
-}
-/* Озвучка и перевод после предложения. Иконки меньше своих кнопок, у каждой поля по бокам:
-   без поправки между иконками вдвое больше места, чем между текстом и первой иконкой.
-   Сдвигаем вторую кнопку на её поле — промежутки выходят одинаковые. */
-.lineTools { margin-left: 0.15em; }
-.lineTools .translateBtn { margin-left: -0.25em; }
-.translateBtn:hover, .translateBtn[aria-pressed='true'] { color: var(--brand); background: var(--brand-soft); }
-.translation { display: block; margin: 0 0 4px; font-family: var(--font); font-size: 0.9rem; line-height: 1.45; font-style: italic; color: var(--text-muted); }
-@media (pointer: coarse) {
-  .translateBtn { width: 2.4em; height: 2.4em; font-size: 1.05rem; }
-  .lineTools .translateBtn { margin-left: -0.55em; }
-  /* Кнопки под палец (2.4em) выше строки и раздвигали строки с ними — отрицательные поля по вертикали:
-     зона нажатия та же, а высота строки — как у текста. */
-  .lineTools > button { margin-block: -0.6em; }
-  .translateBtn:hover { color: var(--text-subtle); background: none; }
-  .translateBtn[aria-pressed='true'] { color: var(--brand); background: var(--brand-soft); }
-}
-/* Реплика задания на слух — вместо текста подпись до ответа. */
-.hiddenLine { font-size: 0.9rem; font-style: italic; color: var(--text-subtle); }
-.hiddenListen { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-
-
-/* Задание */
-.task { margin: 20px 0 0; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.taskHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
-.taskHead .linkBtn { font-size: 0.85rem; }
-.taskTitle { margin: 0; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-subtle); }
-.taskPrompt { margin: 0 0 12px; line-height: 1.5; }
-.gaps { display: flex; flex-direction: column; gap: 10px; }
-.stretch { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--brand); color: var(--on-accent); letter-spacing: 0.04em; cursor: help; }
-.gapHint { font-size: 0.9rem; color: var(--text-muted); }
-.options { display: flex; flex-wrap: wrap; gap: 8px; }
-.option {
-  font: inherit;
-  padding: 8px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-}
-.option:hover:not(:disabled) { border-color: var(--accent); }
-.option:disabled { cursor: default; }
-.optionRight { border-color: var(--success); background: var(--success-soft); color: var(--success); }
-.optionWrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-.solved { margin: 12px 0 0; color: var(--success); }
-.hintWrong { margin: 8px 0 0; font-size: 0.9rem; color: var(--danger); }
-
-.stepNav { display: flex; align-items: center; gap: 16px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--border); }
-.stepNav > :last-child { margin-left: auto; }
-.prev { white-space: nowrap; }
-.linkBtn { font: inherit; background: none; border: none; padding: 0; color: var(--text-subtle); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.linkBtn:hover { color: var(--brand); }
-
-/* ---------- конец главы ---------- */
-.summary { margin: 32px 0 0; padding: 18px 22px; border-radius: var(--radius); background: var(--olive-soft); }
-.summary h2 { margin: 0 0 10px; font-size: 1.3rem; }
-.summary ul { margin: 0; padding-left: 1.2rem; line-height: 1.65; }
-.finish { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.addedWords { margin: 0; color: var(--success); }
-.teaser { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-style: italic; }
-.finishRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; width: 100%; }
-
 @media (max-width: 900px) {
-  .page, .mapPage { --page-x: 24px; padding: 0 var(--page-x) 40px; }
-  .head { margin-top: 20px; }
-  .title { font-size: 28px; }
+  .mapPage { --page-x: 24px; padding: 0 var(--page-x) 40px; }
 
-  /* Телефон и планшет: сверху текущий кусок текста, под ним объяснение, внизу — навигация. */
-  .stepPage { padding: 0 16px 0; }
-  .split { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
-  /* Телефон: колонки нет — порядок блоков: крошки и шаги, текст, объяснение. */
-  .leftCol { display: contents; }
-  .stepHead { order: 0; margin: 0; min-width: 0; }
-  .textPane { order: 1; }
-  .lessonPane { order: 2; }
-  .manuscript { padding: 0 16px 14px; }
-  .manuscriptImage { width: calc(100% + 32px); height: 96px; margin: 0 -16px; }
-  .manuscriptMeander { margin: 12px 0; }
-  .manuscript .text { font-size: 1.18rem; }
-  .outside, .text > .textHead { display: none; }
-  .textExpanded .outside, .textExpanded > .textHead { display: block; }
-  .expand {
-    display: block;
-    align-self: flex-start;
-    margin: 0 0 8px;
-    padding: 0;
-    font: inherit;
-    font-size: 0.85rem;
-    background: none;
-    border: none;
-    color: var(--accent);
-    cursor: pointer;
-  }
-  .current, .fragment { margin-left: -10px; padding-left: calc(8px + 1.85em); }
-  .stepMark { left: 4px; }
-  .stepTitle { font-size: 1.4rem; }
-  /* Режим чтения: панели разделов нет — «Назад» / «Дальше» прибиты к низу экрана на её месте,
-     даже когда текста мало (страница — колонка во всю высоту, навигация — в самом низу). */
-  .stepPage { display: flex; flex-direction: column; min-height: calc(100svh - var(--safe-top, 0px)); }
-  .split { flex: 1; }
-  .lessonPane { flex: 1; display: flex; flex-direction: column; }
-  .stepNav {
-    position: sticky;
-    bottom: 0;
-    z-index: 4;
-    margin: auto -16px 0;
-    /* Сверху — 20px растворения внутри самой панели: в конце прокрутки текст до него не доходит,
-       а при прокрутке плавно уходит под кнопки, без жёсткой линии. */
-    padding: 28px max(20px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + 14px) max(20px, env(safe-area-inset-left));
-    background: linear-gradient(to bottom, transparent, var(--bg) 20px);
-    border-top: 0;
-    pointer-events: none;
-  }
-  .stepNav > * { pointer-events: auto; }
-  /* Крупный шрифт телефона: подписи навигации не переносим, сжимаем промежутки. */
-  .stepNav { gap: 12px; }
-  .stepNav > * { white-space: nowrap; }
-  .stepNav > :last-child { padding-inline: 16px; }
 }
 @media (max-width: 600px) {
-  .page, .mapPage { --page-x: 16px; padding: 0 var(--page-x) 32px; }
-  .split { padding-top: 12px; }
-  /* Телефон: рукопись во всю ширину экрана — без боковых рамок, больше текста в строке. */
-  .manuscript {
-    margin-inline: -16px;
-    padding: 0 12px 14px;
-    border-inline: none;
-    border-radius: 0;
-    box-shadow: inset 0 -1px 0 var(--parchment-edge), 0 6px 22px rgb(0 0 0 / 0.14);
-  }
-  .manuscriptImage { width: calc(100% + 24px); margin: 0 -12px; border-radius: 0; }
-  /* Рукопись — от самого верха экрана (и под вырез), стрелка «назад» — поверх её картинки. */
-  .split { position: relative; padding-top: 0; }
-  .stepHead { position: absolute; top: 10px; left: 0; z-index: 3; }
-  .stepHead nav { margin: 0; }
-  .manuscript { margin-top: calc(-1 * var(--safe-top, 0px)); }
-  .manuscriptImage { height: calc(110px + var(--safe-top, 0px)); }
+  .mapPage { --page-x: 16px; padding: 0 var(--page-x) 32px; }
+
 }
-
-/* Уровень истории: три сегмента; пройденный — с венком. */
-
-/* ---------- рассказы кота Ερμής ---------- */
-.catHead { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
-.catHead .kicker { margin: 0; }
-.catBadge {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 3.4rem;
-  height: 3.4rem;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-.catTitle { margin: 4px 0 0; font-family: var(--font-display); font-size: 1.8rem; line-height: 1.2; }
-.catTale { max-width: 42rem; font-size: 1.05rem; line-height: 1.65; }
-.catTale p { margin: 0 0 14px; }
-.catExamples { max-width: 42rem; margin: 8px 0 24px; padding: 16px 20px; border-radius: var(--radius); background: var(--surface-muted); }
-.catExamples h2 { margin: 0 0 8px; font-size: 1rem; }
-.catExamples .sentence { margin: 0 0 10px; }
-.catExamples .translation { display: block; }
-.catLink { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; }
-.catLink:hover { color: var(--brand); }
-/* Шаг: рассказы кота — отдельная плашка под заданием. */
-.catTales { display: flex; gap: 12px; align-items: flex-start; margin: 20px 0 0; padding: 12px 16px; border-radius: var(--radius); background: var(--accent-soft); }
-.catBadgeSmall { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--bg); color: var(--accent-strong); }
-.catTalesLead { margin: 0 0 4px; font-size: 0.9rem; color: var(--text-muted); }
-.catTalesList { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-
-/* Вопрос на понимание внутри чтения: легче задания — без рамки, полоса слева. */
-.check { margin: 20px 0 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); }
-
-

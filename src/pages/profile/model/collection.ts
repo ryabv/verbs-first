@@ -1,5 +1,6 @@
-import { chapterRank, chapterRead, getChapter, STORY_CHAPTERS, STORY_PLANNED, useStoryProgress, type LevelRank, type StoryChapter } from '@/entities/story';
+import { PLANNED_LESSONS, SCENE_LESSONS } from '@/entities/lesson';
 import { vesselOfMonth, type Vessel } from '@/entities/vessel';
+import { lessonState } from '@/features/lesson-progress';
 import { DAILY_START, monthOf, monthSummary, shiftMonth, todayKey, useAssembledMonths, useDailyDays } from '@/features/daily';
 
 export interface VesselItem {
@@ -14,26 +15,22 @@ export interface VesselItem {
   built: boolean;
 }
 
-export interface FindItem {
-  chapter: StoryChapter;
-  found: boolean;
-}
-
+/** Медальон урока: урок пройден целиком — медальон получен. */
 export interface MedalItem {
-  chapter: number;
-  epoch: number;
-  /** 0 — не закреплена, 1–3 — лёгкий, средний, сложный. */
-  rank: LevelRank;
-  /** Глава написана (иначе — место под будущую). */
+  lesson: number;
+  title: string;
+  /** Пройдено шагов и сколько всего; урока ещё нет — 0 из 0. */
+  done: number;
+  total: number;
+  /** Урок уже есть (иначе — место под будущий). */
   written: boolean;
 }
 
 export interface Collection {
   /** Месяцы ежедневных, свежий первым. */
   vessels: VesselItem[];
-  finds: FindItem[];
   medals: MedalItem[];
-  counts: Record<'vessels' | 'finds' | 'medals', { got: number; of: number }>;
+  counts: Record<'vessels' | 'medals', { got: number; of: number }>;
   total: number;
 }
 
@@ -46,7 +43,6 @@ function dailyMonths(today: string): string[] {
 
 /** Всё собранное — из уже существующего прогресса (docs/product/collection.md). */
 export function useCollection(): Collection {
-  const story = useStoryProgress();
   const days = useDailyDays();
   const today = todayKey();
   const months = dailyMonths(today);
@@ -57,21 +53,21 @@ export function useCollection(): Collection {
       return { month, vessel: vesselOfMonth(month), found: s.found.length, total: s.total, complete: s.complete, built: Boolean(assembled[i]) && s.complete };
     })
     .toReversed();
-  const finds = STORY_CHAPTERS.filter((c) => c.find).map((chapter) => ({ chapter, found: chapterRead(story[chapter.id] ?? {}) }));
-  const medals = Array.from({ length: STORY_PLANNED }, (_, i): MedalItem => {
-    const id = i + 1;
-    const c = getChapter(id);
-    return { chapter: id, epoch: Math.floor(i / 4) + 1, rank: c ? chapterRank(c, story[id] ?? {}) : 0, written: Boolean(c) };
-  });
+  const medals = [
+    ...SCENE_LESSONS.map((lesson, i): MedalItem => {
+      const st = lessonState(i + 1)!;
+      return { lesson: i + 1, title: lesson.title, done: st.done, total: st.total, written: true };
+    }),
+    ...PLANNED_LESSONS.map((p, i): MedalItem => ({ lesson: SCENE_LESSONS.length + i + 1, title: p.title, done: 0, total: 0, written: false })),
+  ];
   const counts = {
     vessels: { got: vessels.filter((v) => v.built).length, of: vessels.length },
-    finds: { got: finds.filter((f) => f.found).length, of: finds.length },
-    medals: { got: medals.filter((m) => m.rank > 0).length, of: STORY_PLANNED },
+    medals: { got: medals.filter((m) => m.written && m.done === m.total).length, of: medals.length },
   };
-  return { vessels, finds, medals, counts, total: counts.vessels.got + counts.finds.got + counts.medals.got };
+  return { vessels, medals, counts, total: counts.vessels.got + counts.medals.got };
 }
 
-/** Разложить по группам с сохранением порядка: год, эпоха. */
+/** Разложить по группам с сохранением порядка: год. */
 export function groupBy<T, K>(list: readonly T[], key: (x: T) => K): [K, T[]][] {
   const groups = new Map<K, T[]>();
   for (const x of list) {

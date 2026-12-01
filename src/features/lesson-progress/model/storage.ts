@@ -16,6 +16,8 @@ export const progressKey = {
   reading: 'reading',
   /** Урок-сценка (docs/product/lessons.md). */
   scene: (n: number) => `scene:${n}`,
+  /** Сказка (раздел «Сказки»): `completed` — ['read'], когда дочитана. */
+  tale: (n: number) => `tale:${n}`,
 };
 
 const lessons = table('lesson_progress');

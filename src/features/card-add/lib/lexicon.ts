@@ -1,7 +1,7 @@
 import { COMBINATIONS, LETTERS, STRESS_EXAMPLES } from '@/entities/alphabet';
 import { DICTIONARY, type FormNote } from '@/entities/dictionary';
 import { getLesson, getLessonCatalog, type Lesson } from '@/entities/lesson';
-import { createAnalyzer, getVerbs, RUSSIAN_PRONOUNS, type TextToken, type VerbMatch } from '@/entities/verb';
+import { allVerbs, createAnalyzer, RUSSIAN_PRONOUNS, type TextToken, type VerbMatch } from '@/entities/verb';
 import { stripAccents } from '@/shared/lib/greek';
 
 /** Что кладём в карточку, когда нажали слово во фразе или тексте. */
@@ -48,7 +48,6 @@ function lexicon(): Lexicon {
   const lessons = getLessonCatalog()
     .map((c) => getLesson(c.id))
     .filter((l): l is Lesson => l !== undefined);
-  const verbIds = new Set(lessons.flatMap((l) => [...l.coreVerbIds, ...l.verbIds]));
 
   // Порядок = приоритет: слова уроков, затем общий словарь, затем примеры.
   for (const l of lessons) l.vocabulary.forEach((g) => g.words.forEach((w) => putPhrase(w.greek, w.russian)));
@@ -69,7 +68,8 @@ function lexicon(): Lexicon {
     }
   }
 
-  cache = { words, glosses, analyze: createAnalyzer(getVerbs([...verbIds])) };
+  // Формы распознаются у всех глаголов таблицы: и прежних уроков, и уроков-сценок, и сказок.
+  cache = { words, glosses, analyze: createAnalyzer(allVerbs()) };
   return cache;
 }
 

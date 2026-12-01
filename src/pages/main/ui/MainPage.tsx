@@ -2,7 +2,6 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { READING_COURSE } from '@/entities/alphabet';
 import { isDue, isLearned, planToday, useCards, type Card, type DeckRef } from '@/entities/card';
-import { chapterOpen, chapterRank, chapterRead, STORY_CHAPTERS, useStoryProgress, type StoryChapter } from '@/entities/story';
 import { vesselOfMonth, VesselPicture } from '@/entities/vessel';
 import { PROVERBS } from '@/entities/proverb';
 import { Phrase, Word } from '@/features/card-add';
@@ -18,27 +17,25 @@ import { greetingAt } from '../lib/greeting';
 import styles from './MainPage.module.css';
 
 /** Слова с Главной (приветствие, пословица дня) — в свой набор карточек. */
+/** Картинка шапки: кипрская деревня у моря (public/story). */
+const HERO_IMAGE = 'chapter-01.webp';
 const MAIN_DECK: DeckRef = { id: 'main', title: 'С Главной' };
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 /**
- * Главная (docs/product/home.md): зайти — и захотеть учиться. Сверху — место текущей главы во весь экран
+ * Главная (docs/product/home.md): зайти — и захотеть учиться. Сверху — кипрская деревня во весь экран
  * и приветствие по-гречески. Первым — «Сегодня» (привычка): сосуд месяца, который наполняется черепками,
- * неделя венков, стопка карточек. Дальше — пергамент главы Истории. Пословица дня — под приветствием.
+ * неделя венков, стопка карточек. Дальше — урок «сейчас». Пословица дня — под приветствием.
  */
 export function MainPage() {
-  const progress = useStoryProgress();
-  const chapter = currentChapter(progress);
   const days = useDailyDays();
   const [hour] = useState(() => new Date().getHours());
   const greeting = greetingAt(hour);
-  // У главы может не быть картинки — тогда место последней пройденной главы с картинкой.
-  const image = chapter && (chapter.image ?? STORY_CHAPTERS.findLast((c) => c.id <= chapter.id && c.image)?.image);
   const streak = streakOf(days);
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        {image && <img className={styles.heroImage} src={`${process.env.BASE_URL}story/${image.file}`} alt="" width={1200} height={675} />}
+        <img className={styles.heroImage} src={`${process.env.BASE_URL}story/${HERO_IMAGE}`} alt="" width={1200} height={675} />
         <div className={styles.heroTop}>
           <div className={styles.heroText}>
             <p className={styles.greeting}>
@@ -81,15 +78,6 @@ export function MainPage() {
 }
 
 // ---------- История ----------
-
-type Progress = ReturnType<typeof useStoryProgress>;
-
-/** Глава «сейчас»: первая открытая непрочитанная, иначе первая незакреплённая, иначе последняя открытая. */
-function currentChapter(progress: Progress): StoryChapter | undefined {
-  const open = STORY_CHAPTERS.filter((c) => chapterOpen(c, STORY_CHAPTERS, progress));
-  const levels = (c: StoryChapter) => progress[c.id] ?? {};
-  return open.find((c) => !chapterRead(levels(c))) ?? open.find((c) => chapterRank(c, levels(c)) === 0) ?? open.at(-1);
-}
 
 // ---------- Уроки ----------
 

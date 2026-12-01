@@ -1,0 +1,44 @@
+/* Сказка: страница чтения — как страница урока (pages/lesson), цвета — переменные темы. */
+.page { --page-x: 40px; max-width: 46rem; margin: 0 auto; padding: 0 var(--page-x) 64px; width: 100%; box-sizing: border-box; }
+.head { margin: 32px 0 24px; }
+.kicker { margin: 14px 0 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+.title { margin: 6px 0 0; font-size: 34px; line-height: 1.15; }
+.subtitle { margin: 4px 0 0; font-family: var(--font-display); font-size: 1.15rem; color: var(--text-muted); }
+.lead { margin: 12px 0 0; color: var(--text-muted); line-height: 1.55; }
+
+.words { padding: 16px 20px; border-radius: var(--radius); background: var(--surface-muted); }
+.sectionTitle { margin: 0; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); font-family: inherit; }
+.note { margin: 4px 0 10px; font-size: 0.9rem; color: var(--text-muted); }
+.wordList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 6px 20px; }
+.wordList li { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 1.05rem; }
+.wordList li > span:first-child { white-space: nowrap; }
+.wordRu { color: var(--text-muted); font-size: 0.9rem; }
+
+.meander { display: block; width: 100%; height: 10px; margin: 28px 0 20px; background: var(--brand); opacity: 0.45; }
+
+.textHead { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
+.toggleAll { padding: 0; border: none; background: none; color: var(--accent); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.toggleAll:hover { color: var(--brand); }
+.text { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.sentence { display: grid; justify-items: start; gap: 2px; }
+.greek { font-size: 1.25rem; line-height: 1.5; }
+.translate { padding: 0; border: none; background: none; color: var(--text-subtle); font: inherit; font-size: 0.85rem; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.translate:hover, .translate[aria-expanded='true'] { color: var(--accent); }
+.russian { color: var(--text-muted); line-height: 1.5; }
+
+.end { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--border); display: grid; gap: 14px; justify-items: start; }
+.done { margin: 0; color: var(--success); font-weight: 600; }
+.done svg { vertical-align: -0.15em; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.sources { margin: 0; font-size: 0.85rem; color: var(--text-subtle); line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .page { --page-x: 24px; }
+  .head { margin-top: 20px; }
+  .title { font-size: 28px; }
+}
+@media (max-width: 600px) {
+  .page { --page-x: 16px; }
+  .words { padding: 14px; }
+  .greek { font-size: 1.15rem; }
+}

@@ -6,7 +6,7 @@ import { routes } from './routes';
  */
 export const STUDY_SECTIONS = [
   { id: 'lessons', label: 'Уроки', to: routes.lessons(), paths: ['/lessons', '/lesson', '/alphabet'] },
-  { id: 'story', label: 'История', to: routes.story(), paths: ['/island', '/story', '/texts'] },
+  { id: 'story', label: 'Сказки', to: routes.story(), paths: ['/island', '/tale', '/texts'] },
   { id: 'today', label: 'Ежедневные', to: routes.today(), paths: ['/today'] },
   { id: 'cards', label: 'Карточки', to: routes.cards(), paths: ['/cards'] },
   { id: 'grammar', label: 'Справочник', to: routes.grammar(), paths: ['/grammar'] },

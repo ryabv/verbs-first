@@ -1,32 +1,25 @@
 import { useEffect, useRef } from 'react';
-import { PROLOGUE, type StoryPlace } from '@/entities/story';
 import { MAP_H as H, MAP_W as W } from '../lib/island';
 import { IslandArt } from './IslandArt';
+import type { MapPlace } from './IslandMap';
 import styles from './StoryMap.module.css';
 
 export type PlaceState = 'done' | 'current' | 'open' | 'fog';
 
 interface Props {
-  places: readonly StoryPlace[];
-  stateOf: (chapter: number) => PlaceState;
+  places: readonly MapPlace[];
+  kicker: (p: MapPlace) => string;
+  stateOf: (id: number) => PlaceState;
   selected: number;
-  onSelect: (chapter: number) => void;
+  onSelect: (id: number) => void;
 }
-
-const route = (list: readonly StoryPlace[]) => list.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ');
 
 /**
  * Плоская карта Кипра — запасная, когда нет WebGL для 3D-карты (IslandMap).
- * Рисунок, тропа по сюжету и туман — в SVG; места глав — кнопки поверх (в процентах от размера карты).
+ * Рисунок — в SVG; места — кнопки поверх (в процентах от размера карты).
  */
-export function StoryMap({ places, stateOf, selected, onSelect }: Props) {
+export function StoryMap({ places, kicker, stateOf, selected, onSelect }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const onIsland = places.filter((p) => !p.offMap);
-  const reached = onIsland.filter((p) => stateOf(p.chapter) !== 'fog');
-  const lastReached = reached.at(-1);
-  // Вперёд — только один отрезок к следующему месту: тропа сквозь туман не выдаёт сюжет.
-  const next = lastReached ? onIsland[onIsland.indexOf(lastReached) + 1] : onIsland[0];
-  const ahead = lastReached && next ? [lastReached, next] : [];
 
   // На телефоне карта шире экрана и листается вбок — открываем на выбранном месте.
   useEffect(() => {
@@ -43,44 +36,31 @@ export function StoryMap({ places, stateOf, selected, onSelect }: Props) {
       <div className={styles.wrap}>
         <svg className={styles.map} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <IslandArt />
-          {ahead.length > 0 && <path d={route(ahead)} className={styles.routeAhead} />}
-          {reached.length > 1 && <path d={route(reached)} className={styles.routeDone} />}
-          {/* Туман над закрытыми местами. */}
-          <g className={styles.fogCloud}>
-            {places
-              .filter((p) => stateOf(p.chapter) === 'fog')
-              .map((p) => {
-                return <ellipse key={p.chapter} cx={p.x} cy={p.y} rx="124" ry="76" />;
-              })}
-          </g>
         </svg>
 
-        <ul className={styles.places} aria-label="Места глав на карте">
+        <ul className={styles.places} aria-label="Места на карте">
           {places.map((p) => {
-            const state = stateOf(p.chapter);
-            const open = state !== 'fog';
+            const state = stateOf(p.id);
             return (
               <li
-                key={p.chapter}
+                key={p.id}
                 className={styles.placeItem}
                 style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` }}
-                data-selected={selected === p.chapter || undefined}
+                data-selected={selected === p.id || undefined}
               >
                 <button
                   type="button"
-                  className={[styles.place, styles[state], selected === p.chapter && styles.selected].filter(Boolean).join(' ')}
-                  aria-pressed={selected === p.chapter}
-                  aria-label={open ? `${kicker(p.chapter)}: ${p.name}` : `${kicker(p.chapter)}: место ещё скрыто`}
-                  title={open ? `${kicker(p.chapter)}: ${p.name}` : `${kicker(p.chapter)} — откроется позже`}
-                  onClick={() => onSelect(p.chapter)}
+                  className={[styles.place, styles[state], selected === p.id && styles.selected].filter(Boolean).join(' ')}
+                  aria-pressed={selected === p.id}
+                  aria-label={`${kicker(p)}: ${p.name}`}
+                  title={`${kicker(p)}: ${p.name}`}
+                  onClick={() => onSelect(p.id)}
                 >
-                  {state === 'current' && <span className={styles.pulse} aria-hidden="true" />}
                   <span className={styles.dot} aria-hidden="true">
-                    {open ? (p.chapter === PROLOGUE ? 'αβ' : p.chapter) : '?'}
+                    {p.mark}
                   </span>
                 </button>
-                {open && <span className={styles.label}>{p.name}</span>}
-                {state === 'current' && <span className={styles.here}>Анна здесь</span>}
+                <span className={styles.label}>{p.name}</span>
               </li>
             );
           })}
@@ -89,5 +69,3 @@ export function StoryMap({ places, stateOf, selected, onSelect }: Props) {
     </div>
   );
 }
-
-const kicker = (chapter: number) => (chapter === PROLOGUE ? 'Пролог' : `Глава ${chapter}`);

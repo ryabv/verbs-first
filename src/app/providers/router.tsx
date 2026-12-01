@@ -6,7 +6,7 @@ import { LessonPage, LessonsPage } from '@/pages/lesson';
 import { MainPage } from '@/pages/main';
 import { CollectionPage, ProfilePage } from '@/pages/profile';
 import { GrammarPage, GrammarTopicPage } from '@/pages/grammar';
-import { ChapterRoute, StoryPage } from '@/pages/story';
+import { StoryPage, TalePage } from '@/pages/story';
 import { TextPage, TextsPage } from '@/pages/texts';
 import { AppFooter } from '@/widgets/app-footer';
 import { AppHeader } from '@/widgets/app-header';
@@ -40,7 +40,7 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      // Главная — прогресс по зонам; уроки — /lessons, карта «Истории» — /island.
+      // Главная — прогресс по зонам; уроки — /lessons, карта «Сказок» — /island.
       { path: '/', element: <MainPage /> },
       { path: '/island', element: <StoryPage /> },
       { path: '/profile', element: <ProfilePage /> },
@@ -60,9 +60,9 @@ const router = createBrowserRouter([
       { path: '/texts/:textId', element: <TextPage /> },
       { path: '/grammar', element: <GrammarPage /> },
       { path: '/grammar/:topicId', element: <GrammarTopicPage /> },
-      { path: '/story/:chapterId', element: <ChapterRoute /> },
-      { path: '/story/:chapterId/:step', element: <ChapterRoute /> },
-      { path: '/story/:chapterId/cat/:branch', element: <ChapterRoute /> },
+      { path: '/tale/:taleId', element: <TalePage /> },
+      // Главы «Истории» убраны (2026-12-01): старые адреса ведут к урокам.
+      { path: '/story/*', element: <Navigate to={routes.lessons()} replace /> },
     ],
   },
 ], { basename: process.env.BASE_URL.replace(/\/$/, '') || '/' });

@@ -7,6 +7,7 @@ import { getLesson, getLessonCatalog, SCENE_LESSONS, type Lesson } from '@/entit
 import { LIBRARY_TEXTS } from '@/entities/library';
 import { DICTIONARY } from '@/entities/dictionary';
 import { GRAMMAR_TOPICS } from '@/entities/grammar';
+import { TALES } from '@/entities/tale';
 import { STORY_CHAPTERS, STORY_PRAISE, WEEK_MATERIAL } from '@/entities/story';
 import { analyzePhrase, lookupToken } from '@/features/card-add/lib/lexicon';
 import { OLYMPUS, SETTLEMENTS } from '@/pages/story/lib/cyprus';
@@ -96,6 +97,9 @@ for (const lesson of SCENE_LESSONS)
     if (s.kind === 'text') s.sentences.forEach((p) => texts.push(p.greek));
     if (s.kind === 'composition') s.composition.sample.forEach((p) => texts.push(p.greek));
   }
+
+// Сказки: слова сказки и текст.
+for (const t of TALES) [...t.words, ...t.sentences].forEach((p) => texts.push(p.greek));
 
 const missing = new Map<string, number>();
 for (const t of texts) {

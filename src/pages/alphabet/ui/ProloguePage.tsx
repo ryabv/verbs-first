@@ -18,8 +18,8 @@ import styles from './Prologue.module.css';
 
 const IDS = [...PROLOGUE_STEPS.map((s) => s.id), ...PROLOGUE_NOTES.map((n) => n.step.id)];
 const TOTAL = PROLOGUE_STEPS.length;
-const HISTORY = { label: 'История', to: routes.story() };
-const PROLOGUE = { label: 'Пролог', to: routes.alphabet() };
+const HISTORY = { label: 'Уроки', to: routes.lessons() };
+const PROLOGUE = { label: 'Алфавит', to: routes.alphabet() };
 const READ_AFTER_MS = 10_000;
 
 /** Прогресс пролога — та же запись, что у прежнего курса чтения (`reading`); экзамен засчитан, только когда сдан. */
@@ -56,13 +56,12 @@ export function PrologueOverview() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <Breadcrumbs items={[HISTORY, { label: 'Пролог' }]} />
-        <p className={styles.kicker}>Пролог · по желанию</p>
+        <Breadcrumbs items={[HISTORY, { label: 'Алфавит' }]} />
+        <p className={styles.kicker}>Урок 0 · по желанию</p>
         <h1 className={styles.title}>Греческий алфавит</h1>
         <p className={styles.lead}>
-          Пока самолёт летит на Кипр, Анна учится читать по-гречески. Буквы — по три-четыре за раз, сразу в слогах и
-          словах, на слух и своими руками. Учить наизусть не нужно — алфавит запомнится сам. Уже читаете — начинайте сразу
-          с главы 1.
+          Буквы — по три-четыре за раз, сразу в слогах и словах, на слух и своими руками. Учить наизусть не нужно — алфавит
+          запомнится сам. Уже читаете — начинайте сразу с урока 1.
         </p>
         <div className={styles.progress}>
           <ProgressBar value={doneCount / TOTAL} />
@@ -77,8 +76,8 @@ export function PrologueOverview() {
         )}
         <div className={styles.actions}>
           {finished ? (
-            <Link to={routes.storyChapter(1)} className={buttonClassName('primary')}>
-              К главе 1 <Arrow />
+            <Link to={routes.lessonStep(1, 1)} className={buttonClassName('primary')}>
+              К уроку 1 <Arrow />
             </Link>
           ) : (
             <Link to={routes.alphabetStep(firstUndone + 1)} className={buttonClassName('primary')}>

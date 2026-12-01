@@ -17,8 +17,8 @@ import { StressRules } from './StressRules';
 import styles from './AlphabetPage.module.css';
 
 const CRUMBS: Crumb[] = [
-  { label: 'История', to: routes.story() },
-  { label: 'Пролог', to: routes.alphabet() },
+  { label: 'Уроки', to: routes.lessons() },
+  { label: 'Алфавит', to: routes.alphabet() },
 ];
 
 /**
@@ -117,7 +117,7 @@ function Reference({ section: raw }: { section: string | null }) {
 
   const sidebar = (
     <>
-      <SidebarSection title="Пролог">
+      <SidebarSection title="Алфавит">
         <div className={styles.courseTitle}>Греческий алфавит</div>
         <Link to={routes.alphabet()} className={styles.headerLink}>
           <Arrow direction="left" /> К прологу

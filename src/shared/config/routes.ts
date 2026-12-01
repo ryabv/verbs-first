@@ -27,13 +27,8 @@ export const routes = {
   /** Ежедневные: календарь месяца (`month` — ГГГГ-ММ, по умолчанию текущий) и день (`date` — ГГГГ-ММ-ДД). */
   today: (month?: string) => (month ? `/today?month=${month}` : '/today'),
   day: (date: string) => `/today/${date}`,
-  /** История: главы; шаг — номер с 1 или end (конец главы: конспект и «Закрепить»). */
-  /** Карта «Истории» (не /story и не /map: там папки public/story и public/map — сервер отдал бы их). */
+  /** Карта «Сказок» (не /story и не /map: там папки public/story и public/map — сервер отдал бы их). */
   story: () => '/island',
-  storyChapter: (id: number) => `/story/${id}`,
-  storyStep: (id: number, step: number | 'end') => `/story/${id}/${step}`,
-  /** Закрепление главы: задания по уровням. */
-  storyPractice: (id: number) => `/story/${id}/practice`,
-  /** Рассказ кота Ερμής — ответвление главы. */
-  storyBranch: (id: number, branch: string) => `/story/${id}/cat/${branch}`,
+  /** Сказка: текст для чтения. */
+  tale: (id: number) => `/tale/${id}`,
 } as const;

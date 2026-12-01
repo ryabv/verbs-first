@@ -1,29 +1,26 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ChapterMedal, FindThumb, FindViewer, MEDAL_METALS, type StoryChapter } from '@/entities/story';
 import { VesselPicture, VesselStage } from '@/entities/vessel';
-import { GreekInline, Word } from '@/features/card-add';
+import { Word } from '@/features/card-add';
 import { monthTitle } from '@/features/daily';
 import { routes } from '@/shared/config/routes';
+import { Medallion } from '@/shared/ui/ornament';
 import { ProgressBar } from '@/shared/ui/progress-bar';
-import { groupBy, useCollection, type FindItem, type MedalItem, type VesselItem } from '../model/collection';
+import { groupBy, useCollection, type MedalItem, type VesselItem } from '../model/collection';
 import styles from './CollectionPage.module.css';
 
-/** Слова находок — в тот же набор, что и на карте «Истории»; названия сосудов — как на табличке музея. */
-const STORY_DECK = { id: 'story', title: 'Из истории' };
-const storyDeck = () => STORY_DECK;
+/** Названия сосудов — как на табличке музея. */
 const MUSEUM_DECK = { id: 'museum', title: 'Музей сосудов' };
 
 const TABS = [
   { id: 'vessels', label: 'Сосуды' },
-  { id: 'finds', label: 'Находки' },
   { id: 'medals', label: 'Медальоны' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
 /**
- * /profile/collection — «Коллекция» (docs/product/collection.md): вкладки «Сосуды · Находки · Медальоны»,
- * группы (годы, эпохи) и сетка картинок. 3D — только в витрине по нажатию.
+ * /profile/collection — «Коллекция» (docs/product/collection.md): вкладки «Сосуды · Медальоны» (медальоны уроков),
+ * группы и сетка картинок. 3D — только в витрине по нажатию.
  */
 export function CollectionPage() {
   const [params, setParams] = useSearchParams();
@@ -53,7 +50,6 @@ export function CollectionPage() {
       </div>
       <div role="tabpanel">
         {tab === 'vessels' && <Vessels items={c.vessels} />}
-        {tab === 'finds' && <Finds items={c.finds} />}
         {tab === 'medals' && <Medals items={c.medals} />}
       </div>
     </div>
@@ -181,57 +177,32 @@ function Vessels({ items }: { items: readonly VesselItem[] }) {
   );
 }
 
-function Finds({ items }: { items: readonly FindItem[] }) {
-  const { show, dialog } = useShowcase<StoryChapter>();
+/** Медальоны уроков: пройден урок — медальон получен; начат — сколько шагов; ещё не готов — «Скоро». */
+function Medals({ items }: { items: readonly MedalItem[] }) {
   return (
-    <>
-      {groupBy(items, (f) => f.chapter.epoch).map(([epoch, list]) => (
-        <Group key={epoch} title={`Эпоха ${epoch}`}>
-          {list.map(({ chapter: c, found }) =>
-            found ? (
-              <button key={c.id} type="button" className={styles.cell} onClick={() => show(c)}>
-                <Cell pic={<FindThumb icon={c.find!.icon} className={styles.findPic} />} title={c.find!.title} status={<span className={styles.sub}>Глава {c.id}</span>} />
-              </button>
-            ) : (
-              <Link key={c.id} to={routes.story()} className={styles.cell}>
-                <Cell pic={<span className={styles.ghost}>?</span>} title={`Глава ${c.id}`} status={<span className={styles.sub}>Дочитайте главу</span>} faded />
-              </Link>
-            ),
-          )}
-        </Group>
-      ))}
-      {dialog((c) => (
-        <>
-          <FindViewer icon={c.find!.icon} reveal className={styles.viewer} />
-          <div className={styles.plaque}>
-            <p className={styles.kicker}>
-              Глава {c.id} · {c.titleRu}
-            </p>
-            <h2 className={styles.plaqueTitle}>{c.find!.title}</h2>
-            <p className={styles.text}>
-              <GreekInline text={c.find!.text} wordDeck={storyDeck} />
-            </p>
+    <Group title="Уроки">
+      {items.map((m) => {
+        const earned = m.written && m.done === m.total;
+        const cell = (
+          <Cell
+            pic={<Medallion n={m.lesson} earned={earned} size="4.5rem" />}
+            title={`Урок ${m.lesson}`}
+            faded={!earned}
+            status={
+              earned ? <Done>{m.title}</Done> : <span className={styles.sub}>{m.written ? (m.done > 0 ? `${m.title} · ${m.done} из ${m.total}` : m.title) : 'Скоро'}</span>
+            }
+          />
+        );
+        return m.written ? (
+          <Link key={m.lesson} to={routes.lesson(m.lesson)} className={styles.cell}>
+            {cell}
+          </Link>
+        ) : (
+          <div key={m.lesson} className={styles.cell}>
+            {cell}
           </div>
-        </>
-      ))}
-    </>
+        );
+      })}
+    </Group>
   );
 }
-
-function Medals({ items }: { items: readonly MedalItem[] }) {
-  return groupBy(items, (m) => m.epoch).map(([epoch, list]) => (
-    <Group key={epoch} title={`Эпоха ${epoch}`}>
-      {list.map((m) => (
-        <div key={m.chapter} className={styles.cell}>
-          <Cell
-            pic={<ChapterMedal chapter={m.chapter} rank={m.rank} written={m.written} className={styles.medal} />}
-            title={`Глава ${m.chapter}`}
-            faded={m.rank === 0}
-            status={m.rank ? <Done>{MEDAL_METALS[m.rank]}</Done> : <span className={styles.sub}>{m.written ? 'Не закреплена' : 'Скоро'}</span>}
-          />
-        </div>
-      ))}
-    </Group>
-  ));
-}
-

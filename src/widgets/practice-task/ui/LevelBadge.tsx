@@ -45,7 +45,7 @@ export function LevelBadge({ level, passed = 0 }: { level: StoryLevel; passed?: 
             </span>
           ))}
         </span>
-        {next && <span className={styles.tipLine}>Пройдёте — глава продолжится на уровне «{STORY_LEVEL_LABELS[next].toLowerCase()}».</span>}
+        {next && <span className={styles.tipLine}>Пройдёте — задания пойдут на уровне «{STORY_LEVEL_LABELS[next].toLowerCase()}».</span>}
       </span>
     </span>
   );

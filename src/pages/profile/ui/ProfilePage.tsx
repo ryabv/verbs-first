@@ -22,7 +22,6 @@ export function ProfilePage() {
 
 const KINDS = [
   { id: 'vessels', label: 'сосуды' },
-  { id: 'finds', label: 'находки' },
   { id: 'medals', label: 'медальоны' },
 ] as const;
 
