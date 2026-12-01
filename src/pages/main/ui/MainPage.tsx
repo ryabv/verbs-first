@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { READING_COURSE } from '@/entities/alphabet';
 import { isDue, isLearned, planToday, useCards, type Card, type DeckRef } from '@/entities/card';
+import { SCENE_LESSONS } from '@/entities/lesson';
 import { vesselOfMonth, VesselPicture } from '@/entities/vessel';
 import { PROVERBS } from '@/entities/proverb';
 import { Phrase, Word } from '@/features/card-add';
@@ -16,9 +17,9 @@ import { Arrow, Check, Laurel, Meander } from '@/shared/ui/ornament';
 import { greetingAt } from '../lib/greeting';
 import styles from './MainPage.module.css';
 
+/** Картинка шапки по умолчанию: кипрская деревня у моря (новичку на алфавите и уроку без своей картинки). */
+const VILLAGE = `${process.env.BASE_URL}story/chapter-01.webp`;
 /** Слова с Главной (приветствие, пословица дня) — в свой набор карточек. */
-/** Картинка шапки: кипрская деревня у моря (public/story). */
-const HERO_IMAGE = 'chapter-01.webp';
 const MAIN_DECK: DeckRef = { id: 'main', title: 'С Главной' };
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
@@ -32,10 +33,11 @@ export function MainPage() {
   const [hour] = useState(() => new Date().getHours());
   const greeting = greetingAt(hour);
   const streak = streakOf(days);
+  const hero = heroImage();
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <img className={styles.heroImage} src={`${process.env.BASE_URL}story/${HERO_IMAGE}`} alt="" width={1200} height={675} />
+        <img className={styles.heroImage} src={hero} alt="" width={1200} height={675} />
         <div className={styles.heroTop}>
           <div className={styles.heroText}>
             <p className={styles.greeting}>
@@ -75,6 +77,13 @@ export function MainPage() {
       </div>
     </div>
   );
+}
+
+/** Фон шапки — место урока «сейчас» (`Course.image`); новичку на алфавите и без картинки — деревня. */
+function heroImage(): string {
+  if (startWithAlphabet()) return VILLAGE;
+  const image = SCENE_LESSONS[currentLesson().n - 1]?.image;
+  return image ? `${process.env.BASE_URL}lessons/${image.file}` : VILLAGE;
 }
 
 // ---------- История ----------

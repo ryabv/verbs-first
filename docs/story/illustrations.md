@@ -1,4 +1,4 @@
-# Иллюстрации мест «Истории»
+# Иллюстрации мест: «История» и уроки
 
 Картинка места показывается в карточке главы на карте острова (`/story`), когда глава написана.
 Места — настоящий Кипр (Куклия, Хирокития…): картинка передаёт характер места и эпохи, но без надписей, флагов и
@@ -48,3 +48,23 @@ No text, no lettering, no signs, no flags, no watermark, no logos. People tiny a
 Марони, ≈ 6 км от моря; круглые дома (толосы) тесно друг к другу, низ стен — камень, найдена плоская крыша; стена
 2,5 м толщиной; реконструированные дома ([Wikipedia: Khirokitia](https://en.wikipedia.org/wiki/Khirokitia)).
 Высота Куклии над морем и точное расстояние до берега источник не даёт — в описании их нет.
+
+## Уроки — фон Главной
+
+Картинка места сценки урока — фон шапки Главной, пока это урок «сейчас» (`docs/product/home.md`; решение владельца,
+2026-12-01). Стиль — тот же общий промпт, формат 16:9, без надписей и вывесок (в кафе, на рынке и в таверне их особенно
+легко нагенерировать — проверять).
+
+Готово: уроки 1–3 — `public/lessons/lesson-01…03.webp` (2026-12-01).
+
+Как добавить: ужать до 1200×675 webp (как выше), положить в `public/lessons/lesson-NN.webp`, в уроке
+(`src/entities/lesson/data/scenes.ts`) — поле `image: { file: 'lesson-NN.webp', alt: '…' }`. Пока поля нет, на Главной — Куклия.
+
+| Урок | Место (из сценки) | Описание для промпта |
+|---|---|---|
+| 1 | Кафе в Лимасоле, утро | A small café in a quiet street of Limassol in the early morning: a few round metal tables and chairs outside under a vine pergola, a small Cypriot coffee cup and a glass of water on a table, honey-coloured stone and pale plastered houses, potted geraniums, long morning shadows, a glimpse of the sea at the end of the street. One woman sits alone at a table, tiny and seen from behind. |
+| 2 | Субботний рынок в Никосии | An open-air Saturday farmers' market in Nicosia in the morning: rows of stalls under canvas awnings, crates of ripe red tomatoes, big striped watermelons, cucumbers, lemons, bunches of herbs, old scales, plastic and wicker baskets, a few tiny shoppers and a seller far away. Warm light, busy but calm. |
+| 3 | Таверна вечером | A family taverna in a Cypriot village on a warm evening: tables with simple checked cloths on a stone terrace under a vine pergola, strings of warm lights, small plates of meze, a jug of wine and bread, a whitewashed wall with blue-grey shutters (not Cycladic), a carob tree, the dark-blue sky after sunset. A few tiny figures at a far table. |
+
+Источник мест — сами сценки уроков (`summary` и текст сценки): кафе в Лимасоле утром, субботний рынок в Никосии
+(помидоры, арбуз), вечер в таверне (место не названо — деревенская таверна без узнаваемых примет).
