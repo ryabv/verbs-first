@@ -90,7 +90,7 @@ export function CardTrainer({ pool, allCards, sentences, onSessionChange }: Prop
             <p className={styles.planNote}>
               {next
                 ? `Следующее повторение — ${whenText(next.at)}: ${next.count} ${words(next.count)}. Слова возвращаются, когда начинают забываться, — так они запоминаются надолго.`
-                : 'Дочитайте главу — её слова появятся здесь.'}
+                : 'Пройдите урок — его слова появятся здесь.'}
             </p>
           </div>
         ) : (

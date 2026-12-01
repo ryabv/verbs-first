@@ -6,11 +6,11 @@ export const routes = {
   /** Коллекция: сосуды, находки, медальоны (вкладка — `tab`, по умолчанию сосуды). */
   collection: (tab?: 'vessels' | 'finds' | 'medals') => (tab && tab !== 'vessels' ? `/profile/collection?tab=${tab}` : '/profile/collection'),
   /** Список уроков: из шапки убран, страницы уроков — по прямым ссылкам. */
+  /** Оглавление уроков (docs/product/lessons.md). */
   lessons: () => '/lessons',
-  lesson: (id: number | string) => `/lesson/${id}`,
-  /** Урок-сценка (docs/product/lessons.md): оглавление и шаг (номер с 1). */
-  urok: (n: number) => `/urok/${n}`,
-  urokStep: (n: number, step: number) => `/urok/${n}/${step}`,
+  /** Урок-сценка: оглавление и шаг (номер с 1). */
+  lesson: (n: number) => `/lesson/${n}`,
+  lessonStep: (n: number, step: number) => `/lesson/${n}/${step}`,
   /** Пролог «Греческий алфавит» (курс чтения): оглавление; шаг — номер с 1; заметка Анны — по id. */
   alphabet: () => '/alphabet',
   alphabetStep: (n: number) => `/alphabet/${n}`,

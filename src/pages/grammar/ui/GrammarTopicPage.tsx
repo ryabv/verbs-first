@@ -39,17 +39,6 @@ export function GrammarTopicPage() {
         <Breadcrumbs items={[{ label: 'Справочник', to: routes.grammar() }, { label: topic.title }]} />
         <h1 className={styles.title}>{topic.title}</h1>
         <p className={styles.lead}>{topic.lead}</p>
-        {topic.lessons && (
-          <p className={styles.lessons}>
-            В уроках:{' '}
-            {topic.lessons.map((n, i) => (
-              <span key={n}>
-                {i > 0 && ', '}
-                <Link to={routes.lesson(n)}>урок {n}</Link>
-              </span>
-            ))}
-          </p>
-        )}
         <nav className={styles.toc} aria-label="Правила темы">
           {topic.rules.map((rule) => (
             <a key={rule.id} href={`#${rule.id}`} className={styles.tocLink}>

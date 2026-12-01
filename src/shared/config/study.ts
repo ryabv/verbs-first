@@ -5,7 +5,8 @@ import { routes } from './routes';
  * `paths` — начала адресов, которые относятся к зоне (глава, день, тема справочника…).
  */
 export const STUDY_SECTIONS = [
-  { id: 'story', label: 'История', to: routes.story(), paths: ['/island', '/story', '/alphabet', '/lesson', '/texts'] },
+  { id: 'lessons', label: 'Уроки', to: routes.lessons(), paths: ['/lessons', '/lesson', '/alphabet'] },
+  { id: 'story', label: 'История', to: routes.story(), paths: ['/island', '/story', '/texts'] },
   { id: 'today', label: 'Ежедневные', to: routes.today(), paths: ['/today'] },
   { id: 'cards', label: 'Карточки', to: routes.cards(), paths: ['/cards'] },
   { id: 'grammar', label: 'Справочник', to: routes.grammar(), paths: ['/grammar'] },
@@ -25,11 +26,11 @@ export function rememberStudySection(id: StudySection['id']): void {
   try {
     localStorage.setItem(LAST_KEY, id);
   } catch {
-    /* не критично: «Учёба» откроет Историю */
+    /* не критично: «Учёба» откроет Уроки */
   }
 }
 
-/** Куда ведёт «Учёба»: последняя зона, по умолчанию — История. */
+/** Куда ведёт «Учёба»: последняя зона, по умолчанию — Уроки. */
 export function lastStudySection(): StudySection {
   let id: string | null = null;
   try {

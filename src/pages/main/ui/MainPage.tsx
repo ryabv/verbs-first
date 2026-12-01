@@ -2,12 +2,12 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { READING_COURSE } from '@/entities/alphabet';
 import { isDue, isLearned, planToday, useCards, type Card, type DeckRef } from '@/entities/card';
-import { chapterOpen, chapterRank, chapterRead, doneAt, STORY_CHAPTERS, useStoryProgress, type StoryChapter } from '@/entities/story';
+import { chapterOpen, chapterRank, chapterRead, STORY_CHAPTERS, useStoryProgress, type StoryChapter } from '@/entities/story';
 import { vesselOfMonth, VesselPicture } from '@/entities/vessel';
 import { PROVERBS } from '@/entities/proverb';
 import { Phrase, Word } from '@/features/card-add';
 import { dateKey, dayState, isClosed, monthOf, monthSummary, partOf, todayKey, useDailyDays, weekOf, type DailyDayRecord } from '@/features/daily';
-import { progressKey, readProgress } from '@/features/lesson-progress';
+import { alphabetPart, currentLesson, startWithAlphabet } from '@/features/lesson-progress';
 import { SpeakButton } from '@/features/pronounce';
 import { routes } from '@/shared/config/routes';
 import { plural } from '@/shared/lib/plural';
@@ -66,14 +66,14 @@ export function MainPage() {
           <CardsCard />
         </div>
 
-        {/* Заголовок — дверь в раздел: с Главной на карту острова одним нажатием. */}
+        {/* Заголовок — дверь в раздел: с Главной в оглавление уроков одним нажатием. */}
         <div className={`${styles.sectionRow} ${styles.storyTitleRow}`}>
-          <h2 className={styles.section}>История</h2>
-          <Link to={routes.story()} className={styles.sectionLink}>
-            Карта острова <Arrow />
+          <h2 className={styles.section}>Уроки</h2>
+          <Link to={routes.lessons()} className={styles.sectionLink}>
+            Все уроки <Arrow />
           </Link>
         </div>
-        {prologueFirst(progress) ? <PrologueCard /> : chapter && <StoryCard chapter={chapter} progress={progress} />}
+        <LessonCard />
 
       </div>
     </div>
@@ -91,34 +91,48 @@ function currentChapter(progress: Progress): StoryChapter | undefined {
   return open.find((c) => !chapterRead(levels(c))) ?? open.find((c) => chapterRank(c, levels(c)) === 0) ?? open.at(-1);
 }
 
-/** Доля пройденных шагов пролога (курса чтения). */
-function prologuePart(): number {
-  const done = new Set(readProgress(progressKey.reading).completed);
-  return READING_COURSE.steps.filter((s) => done.has(s.id)).length / READING_COURSE.steps.length;
-}
+// ---------- Уроки ----------
 
 /**
- * Пролог вместо главы — пока ученик не начал главу 1 и не прошёл пролог: новичок должен узнать, что можно сначала
- * выучить алфавит (docs/product/home.md). Начал главу 1 — значит, читает и так: дальше — карточка главы.
+ * Урок «сейчас» (docs/product/home.md). Новичку (ни один урок не начат, алфавит не пройден) — сначала алфавит,
+ * а под ним «Знаете алфавит и как читаются сочетания? Тогда — урок 1». Дальше — первый непройденный урок-сценка.
  */
-function prologueFirst(progress: Progress): boolean {
-  const ch1 = STORY_CHAPTERS[0];
-  const started = ch1 ? doneAt(progress[ch1.id] ?? {}, 'light').length > 0 : true;
-  return !started && prologuePart() < 1;
+function LessonCard() {
+  const { n, lesson, done, total, nextStep } = currentLesson();
+  if (startWithAlphabet()) return <AlphabetCard part={alphabetPart()} />;
+  const finished = done === total;
+  return (
+    <section className={styles.story}>
+      <Meander className={styles.meander} />
+      <p className={styles.kicker}>Урок {n}</p>
+      <h1 className={styles.storyTitle}>{lesson.title}</h1>
+      <p className={styles.storyIntro}>{lesson.summary}</p>
+      {done > 0 && (
+        <div className={styles.storyProgress}>
+          <span className={styles.track}>
+            <span className={styles.fill} style={{ width: `${(done / total) * 100}%` }} />
+          </span>
+          <span>{finished ? 'урок пройден' : `${done} из ${total}`}</span>
+        </div>
+      )}
+      <Link to={finished ? routes.lessons() : routes.lessonStep(n, nextStep)} className={buttonClassName('primary', styles.storyAction)}>
+        {finished ? 'Все уроки' : done > 0 ? `Продолжить урок ${n}` : `Начать урок ${n}`} <Arrow />
+      </Link>
+      <Meander className={styles.meander} />
+    </section>
+  );
 }
 
-function PrologueCard() {
-  const part = prologuePart();
+/** Первый шаг новичка — алфавит; кто уже читает, сразу идёт в урок 1. */
+function AlphabetCard({ part }: { part: number }) {
   const total = READING_COURSE.steps.length;
   const done = Math.round(part * total);
   return (
     <section className={styles.story}>
       <Meander className={styles.meander} />
-      <p className={styles.kicker}>Пролог · по желанию</p>
+      <p className={styles.kicker}>Начало</p>
       <h1 className={styles.storyTitle}>Греческий алфавит</h1>
-      <p className={styles.storyIntro}>
-        Пока самолёт летит на Кипр, Анна учится читать по-гречески. Ещё не читаете — начните с алфавита.
-      </p>
+      <p className={styles.storyIntro}>Буквы, сочетания букв и ударение — чтобы читать уроки самому и понимать, как звучит слово.</p>
       {done > 0 && (
         <div className={styles.storyProgress}>
           <span className={styles.track}>
@@ -132,50 +146,9 @@ function PrologueCard() {
       <Link to={routes.alphabet()} className={buttonClassName('primary', styles.storyAction)}>
         {done > 0 ? 'Продолжить алфавит' : 'Учить алфавит'} <Arrow />
       </Link>
-      <Link to={routes.storyChapter(1)} className={styles.storySkip}>
-        Уже читаю по-гречески — к главе 1 <Arrow />
+      <Link to={routes.lessonStep(1, 1)} className={styles.storySkip}>
+        Знаете алфавит и как читаются сочетания букв? Тогда — урок 1 <Arrow />
       </Link>
-      <Meander className={styles.meander} />
-    </section>
-  );
-}
-
-function StoryCard({ chapter, progress }: { chapter: StoryChapter; progress: Progress }) {
-  const levels = progress[chapter.id] ?? {};
-  const done = doneAt(levels, 'light');
-  const readSteps = chapter.steps.filter((s) => done.includes(s.id)).length;
-  const total = chapter.steps.length;
-  const read = chapterRead(levels);
-  const rank = chapterRank(chapter, levels);
-  const passed = STORY_CHAPTERS.filter((c) => chapterRead(progress[c.id] ?? {})).length;
-  const action = !read
-    ? { label: readSteps > 0 ? `Продолжить главу ${chapter.id}` : `Читать главу ${chapter.id}`, to: routes.storyChapter(chapter.id) }
-    : rank === 0
-      ? { label: `Закрепить главу ${chapter.id}`, to: routes.storyPractice(chapter.id) }
-      : { label: 'К карте острова', to: routes.story() };
-  return (
-    <section className={styles.story}>
-      <Meander className={styles.meander} />
-      <p className={styles.kicker}>
-        Эпоха {chapter.epoch} · глава {chapter.id}
-      </p>
-      <h1 className={styles.storyTitle} lang="el">
-        {chapter.title}
-      </h1>
-      <p className={styles.storyRu}>{chapter.titleRu}</p>
-      <p className={styles.storyIntro}>{chapter.intro}</p>
-      <div className={styles.storyProgress}>
-        <span className={styles.track}>
-          <span className={styles.fill} style={{ width: `${total ? (readSteps / total) * 100 : 0}%` }} />
-        </span>
-        <span>{read ? 'глава прочитана' : `${readSteps} из ${total}`}</span>
-      </div>
-      <Link to={action.to} className={buttonClassName('primary', styles.storyAction)}>
-        {action.label} <Arrow />
-      </Link>
-      <p className={styles.storyMeta}>
-        Пройдено глав: {passed} из {STORY_CHAPTERS.length}
-      </p>
       <Meander className={styles.meander} />
     </section>
   );
@@ -315,7 +288,7 @@ function CardsCard() {
               выучено {learnedCount} из {cards.length}
             </p>
           ) : (
-            <p className={styles.cardSub}>Дочитайте главу — её слова лягут сюда сами.</p>
+            <p className={styles.cardSub}>Пройдите урок — его слова лягут сюда сами.</p>
           )}
         </div>
         <Link

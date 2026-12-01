@@ -120,4 +120,7 @@ const badWhy = DICTIONARY.flatMap((e) =>
   }),
 );
 if (badWhy.length) console.log(`«Почему так?» с ошибками:\n${badWhy.join('\n')}`);
-process.exitCode = list.length || badWhy.length ? 1 : 0;
+// Грамматика уроков-сценок ссылается на существующие правила справочника.
+const badGrammar = SCENE_LESSONS.flatMap((l) => (l.grammar ?? []).filter((g) => g.rule && !rules.has(g.rule)).map((g) => `${l.title}: нет правила ${g.rule}`));
+if (badGrammar.length) console.log(`Грамматика уроков с ошибками:\n${badGrammar.join('\n')}`);
+process.exitCode = list.length || badWhy.length || badGrammar.length ? 1 : 0;

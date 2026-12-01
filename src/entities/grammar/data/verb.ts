@@ -4,7 +4,6 @@ export const verb: GrammarTopic = {
   id: 'verb',
   title: 'Глагол',
   lead: 'Таблица 3 × 3: три времени, и в каждом — утверждение, вопрос, отрицание. Лицо видно по окончанию.',
-  lessons: [1, 2],
   rules: [
     {
       id: 'table',

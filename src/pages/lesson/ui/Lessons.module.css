@@ -1,0 +1,50 @@
+/* Оглавление уроков: карточки как на Главной (pages/main) — фон поверхности, скруглённые углы. */
+.page { --page-x: 40px; max-width: var(--content-width); margin: 0 auto; padding: 0 var(--page-x) 48px; width: 100%; box-sizing: border-box; }
+.head { margin: 32px 0 20px; }
+.title { margin: 0; font-size: 34px; }
+.lead { margin: 10px 0 0; max-width: 42rem; color: var(--text-muted); line-height: 1.55; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.card { display: flex; gap: 18px; padding: 18px 20px; border-radius: var(--radius); background: var(--surface-muted); color: var(--text); text-decoration: none; border: 2px solid transparent; }
+a.card:hover { border-color: var(--border-strong); }
+.here .card { border-color: var(--accent); }
+.num { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--bg); font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--brand); }
+.body { flex: 1; min-width: 0; display: grid; gap: 6px; justify-items: start; }
+.kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+.hereBadge { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.7rem; letter-spacing: 0; text-transform: none; }
+.name { font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; line-height: 1.2; color: var(--text); text-decoration: none; }
+a.name:hover { color: var(--brand); }
+.summary { max-width: 40rem; color: var(--text-muted); line-height: 1.5; }
+.verbs { display: flex; flex-wrap: wrap; gap: 6px; }
+.verb { padding: 2px 10px; border-radius: 999px; background: var(--bg); font-size: 0.95rem; font-weight: 600; }
+.grammar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 2px; }
+.grammarLabel { min-width: 6.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+.grammarList { display: flex; flex-wrap: wrap; gap: 6px; }
+.grammarItem { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 0.9rem; color: var(--text); }
+.grammarLink { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.grammarLink:hover { background: var(--accent-soft); color: var(--brand); }
+.progress { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 22rem; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; }
+.progress > :first-child { flex: 1; }
+.progress svg { color: var(--success); vertical-align: -0.15em; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+.toc { font-size: 0.95rem; }
+
+.soonTitle { margin: 32px 0 10px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+.soon { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.soon li { display: flex; align-items: baseline; gap: 18px; padding: 12px 20px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+.soonNum { flex: none; width: 2.6rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--text-subtle); }
+.soonName { display: block; color: var(--text); font-weight: 600; }
+.soonTopic { display: block; font-size: 0.9rem; }
+
+@media (max-width: 900px) {
+  .page { --page-x: 24px; }
+  .head { margin-top: 20px; }
+  .title { font-size: 28px; }
+}
+@media (max-width: 600px) {
+  .page { --page-x: 16px; }
+  .card { gap: 12px; padding: 14px; }
+  .num { width: 2.2rem; height: 2.2rem; font-size: 1.05rem; }
+  .soon li { gap: 12px; padding: 12px 14px; }
+  .soonNum { width: 2.2rem; }
+}

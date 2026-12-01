@@ -23,7 +23,5 @@ export interface GrammarTopic {
   title: string;
   /** Одной фразой: о чём тема. */
   lead: string;
-  /** В каких уроках тема разбирается. */
-  lessons?: number[];
   rules: GrammarRule[];
 }

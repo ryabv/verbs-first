@@ -1,262 +1,236 @@
-import { useCallback, type ReactNode } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
-import { getLesson, GrammarSectionView, knownVerbIds, lessonBranches, lessonStages, PhraseList, type Lesson, type TableScope } from '@/entities/lesson';
-import { getVerbs, type Verb } from '@/entities/verb';
-import { LessonWords, lessonDecks, lessonWordDeck, TokenCard, wordIn } from '@/features/card-add';
-import { ConjugationDrill } from '@/features/conjugation-drill';
-import { progressKey } from '@/features/lesson-progress';
+import { Fragment, useCallback, useEffect, useMemo } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { addCards, ensureDeck, type DeckRef } from '@/entities/card';
+import { PhraseList, SCENE_LESSONS, type Course, type LessonStep } from '@/entities/lesson';
+import { getVerbs } from '@/entities/verb';
+import { ChoiceQuiz, PhraseTiles, TextReader } from '@/features/alphabet-quiz';
+import { wordIn } from '@/features/card-add';
+import { CompositionEditor } from '@/features/composition-check';
+import { progressKey, useLessonProgress } from '@/features/lesson-progress';
 import { SpeakButton } from '@/features/pronounce';
-import { ReadingView } from '@/features/text-reading';
-import { LessonMap } from '@/widgets/lesson-map';
-import { LessonPath, StepContent } from '@/widgets/lesson-path';
-import { VerbAlgorithm } from '@/widgets/verb-algorithm';
 import { routes } from '@/shared/config/routes';
-import { Breadcrumbs, type Crumb } from '@/shared/ui/breadcrumbs';
-import { buttonClassName } from '@/shared/ui/button';
-import { SidebarLayout, SidebarSection } from '@/shared/ui/sidebar-layout';
-import { Arrow } from '@/shared/ui/ornament';
-import styles from './LessonPage.module.css';
+import { useFocusMode } from '@/shared/lib/focus-mode';
+import { StepNavContext, useStepNavHost } from '@/shared/lib/step-nav';
+import { Breadcrumbs } from '@/shared/ui/breadcrumbs';
+import { Button, buttonClassName } from '@/shared/ui/button';
+import { Callout } from '@/shared/ui/callout';
+import { Arrow, Check } from '@/shared/ui/ornament';
+import { ProgressBar } from '@/shared/ui/progress-bar';
+import { LessonGrammar } from './LessonGrammar';
+import { vocabWord, VocabList } from './VocabList';
+import styles from './Lesson.module.css';
 
-type Mode = 'path' | 'reference';
+/** Засчитываются по выполнении; остальные шаги — когда открыты. */
+const GOAL_KINDS: ReadonlySet<LessonStep['kind']> = new Set(['choice', 'tiles']);
 
-function parseMode(raw: string | null): Mode {
-  return raw === 'reference' ? raw : 'path';
+const deckOf = (n: number, lesson: Course): DeckRef => ({ id: lesson.id, title: `Урок ${n}. ${lesson.title}` });
+const speak = (text: string) => <SpeakButton text={text} />;
+/** Глаголы урока: из шагов «Слова». */
+const verbIdsOf = (lesson: Course) =>
+  lesson.steps.flatMap((s) => (s.kind === 'vocab' ? s.items.flatMap((i) => (i.kind === 'verb' ? [i.verbId] : [])) : []));
+
+function kindTag(step: LessonStep): string {
+  switch (step.kind) {
+    case 'vocab':
+      return 'слова';
+    case 'story':
+      return 'правило';
+    case 'choice':
+      return step.listen ? 'на слух' : 'практика';
+    case 'tiles':
+      return 'собрать фразу';
+    case 'text':
+      return 'сценка';
+    case 'composition':
+      return 'своё';
+    default:
+      return 'шаг';
+  }
 }
-type TabId = 'grammar' | 'verbs' | 'reading' | 'words' | 'topic' | 'drill';
 
-const TABS: { id: TabId; label: string }[] = [
-  { id: 'grammar', label: 'Грамматика' },
-  { id: 'verbs', label: 'Алгоритм глагола' },
-  { id: 'reading', label: 'Текст для чтения' },
-  { id: 'words', label: 'Слова урока' },
-  { id: 'topic', label: 'Разговорная тема' },
-  { id: 'drill', label: 'Тренажёр' },
-];
-
-const speakAction = (text: string) => <SpeakButton text={text} />;
-/** Таблицы глаголов: начальная форма по тапу добавляется в набор «Глаголы» урока. */
-const verbsRenderer = (lesson: Lesson) =>
-  function renderVerbs(verbs: Verb[], scope?: TableScope) {
-    return (
-      <VerbAlgorithm
-        verbs={verbs}
-        tenses={scope?.tenses}
-        forms={scope?.forms}
-        renderWord={wordIn(lessonDecks(lesson).verbs)}
-      />
-    );
-  };
-
+/** /urok/:n — оглавление урока-сценки; /urok/:n/:step — шаг (номер с 1). */
 export function LessonPage() {
-  const { lessonId } = useParams();
-  const [params, setParams] = useSearchParams();
-  const lesson = getLesson(Number(lessonId));
-  // Текущий шаг живёт в адресе (?step=…): ссылку можно сохранить, «назад» в браузере ведёт к прошлому шагу.
-  const syncStep = useCallback(
-    (id: string, initial: boolean) => {
-      setParams(
-        (p) => {
-          p.set('step', id);
-          if (p.get('mode') === 'homework') p.delete('mode');
-          return p;
-        },
-        { replace: initial },
-      );
-    },
-    [setParams],
-  );
+  const { lessonId, step } = useParams();
+  const n = Number(lessonId);
+  const lesson = SCENE_LESSONS[n - 1];
+  if (!lesson) return <Navigate to={routes.home()} replace />;
+  if (step === undefined) return <Overview n={n} lesson={lesson} />;
+  const index = Number(step) - 1;
+  const s = lesson.steps[index];
+  return s ? <Step key={s.id} n={n} lesson={lesson} index={index} /> : <Navigate to={routes.lesson(n)} replace />;
+}
 
-  if (!lesson) {
-    return (
-      <div className={styles.empty}>
-        <p>Этот урок ещё не готов.</p>
-        <Link to={routes.lessons()}>
-          <Arrow direction="left" /> Ко всем урокам
-        </Link>
-      </div>
-    );
-  }
-
-  const mode = parseMode(params.get('mode'));
-  const crumbs: Crumb[] = [
-    { label: 'Уроки', to: routes.lessons() },
-    { label: `Урок ${lesson.id}`, to: routes.lesson(lesson.id) },
-  ];
-  const header = <LessonSidebarHeader lesson={lesson} mode={mode} />;
-
-  if (mode === 'reference') {
-    return <Reference lesson={lesson} tab={params.get('tab')} header={header} crumbs={crumbs} />;
-  }
-
-  const next = getLesson(lesson.id + 1);
-  const stages = lessonStages(lesson);
-  const branches = lessonBranches(lesson);
-  // Старые ссылки ?mode=homework ведут на первый шаг домашнего задания.
-  const openStepId = params.get('step') ?? (params.get('mode') === 'homework' ? lesson.homework[0]?.id : undefined);
-  const openStep = (id: string) => setParams({ step: id });
-  const openMap = () => setParams({});
-
-  // Без шага в адресе — карта урока: этапы на дорожке и медальоны за них.
-  if (!openStepId) {
-    return (
-      <LessonMap
-        course={{ id: lesson.id, kicker: `Урок ${lesson.id}`, title: lesson.title, summary: lesson.summary }}
-        stages={stages}
-        branches={branches}
-        storageKey={progressKey.lesson(lesson.id)}
-        crumbs={[crumbs[0]!, { label: `Урок ${lesson.id}` }]}
-        onOpenStep={openStep}
-        links={
-          <Link to={`${routes.lesson(lesson.id)}?mode=reference`}>
-            Справочник урока <Arrow />
-          </Link>
-        }
-        finish={{
-          title: `Урок ${lesson.id} пройден!`,
-          text: (
-            <p>
-              Урок, домашнее задание и экзамен позади: «таблица умножения» для {lesson.verbIds.length} глаголов у вас в
-              руках. Повторяйте слова в карточках — и вперёд.
-            </p>
-          ),
-          actions: (
-            <>
-              {next ? (
-                <Link to={routes.lesson(next.id)} className={buttonClassName('primary')}>
-                  Следующий урок
-                </Link>
-              ) : (
-                <Link to={routes.lessons()} className={buttonClassName('primary')}>
-                  Ко всем урокам
-                </Link>
-              )}
-              <Link to={routes.cards({ lesson: lesson.id })} className={buttonClassName('secondary')}>
-                Слова урока в карточках
-              </Link>
-            </>
-          ),
-        }}
-      />
-    );
-  }
-
-  return (
-    <LessonPath
-      examId={lesson.id}
-      stages={stages}
-      branches={branches}
-      storageKey={progressKey.lesson(lesson.id)}
-      openStepId={openStepId}
-      onStepChange={syncStep}
-      onOpenMap={() => {
-        openMap();
-        window.scrollTo({ top: 0 });
-      }}
-      renderStep={(step, onGoal) => (
-        <StepContent lesson={lesson} step={step} onGoal={onGoal} renderVerbs={verbsRenderer(lesson)} />
-      )}
-      sidebarHeader={header}
-      crumbs={crumbs}
-    />
+function useProgress(n: number, lesson: Course) {
+  return useLessonProgress(
+    progressKey.scene(n),
+    useMemo(() => lesson.steps.map((s) => s.id), [lesson]),
   );
 }
 
-/** Верх сайдбара: урок и ссылка на справочник (он не этап учёбы, а шпаргалка). */
-function LessonSidebarHeader({ lesson, mode }: { lesson: Lesson; mode: Mode }) {
-  const base = routes.lesson(lesson.id);
-  return (
-    <SidebarSection title={`Урок ${lesson.id}`}>
-      <div className={styles.lessonTitle}>{lesson.title}</div>
-      {mode === 'reference' ? (
-        <Link to={base} className={styles.headerLink}>
-          <Arrow direction="left" /> К карте урока
-        </Link>
-      ) : (
-        <Link to={`${base}?mode=reference`} className={styles.headerLink}>
-          Справочник урока <Arrow />
-        </Link>
-      )}
-    </SidebarSection>
-  );
-}
-
-interface ReferenceProps {
-  lesson: Lesson;
-  tab: string | null;
-  header: ReactNode;
-  crumbs: Crumb[];
-}
-
-/** Всё содержимое урока без порядка — чтобы быстро найти и повторить. */
-function Reference({ lesson, tab: rawTab, header, crumbs }: ReferenceProps) {
-  const current = TABS.find((t) => t.id === rawTab) ?? TABS[0]!;
-  const coreVerbs = getVerbs(lesson.coreVerbIds);
-  const lessonVerbs = getVerbs(lesson.verbIds);
-  const base = `${routes.lesson(lesson.id)}?mode=reference`;
-  const decks = lessonDecks(lesson);
-  const wordDeck = lessonWordDeck(lesson);
-  const exampleWord = wordIn(decks.examples, wordDeck);
-
-  const sidebar = (
-    <>
-      {header}
-      <SidebarSection title="Разделы">
-        <ul className={styles.links}>
-          {TABS.map((t) => (
-            <li key={t.id}>
-              <Link to={`${base}&tab=${t.id}`} className={t.id === current.id ? styles.linkActive : styles.link}>
-                {t.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </SidebarSection>
-    </>
-  );
+function Overview({ n, lesson }: { n: number; lesson: Course }) {
+  const { isDone } = useProgress(n, lesson);
+  const total = lesson.steps.length;
+  const doneCount = lesson.steps.filter((s) => isDone(s.id)).length;
+  const firstUndone = lesson.steps.findIndex((s) => !isDone(s.id));
 
   return (
-    <SidebarLayout sidebar={sidebar}>
+    <div className={styles.page}>
       <header className={styles.head}>
-        <Breadcrumbs items={[...crumbs, { label: 'Справочник' }]} />
-        <h1 className={styles.title}>{current.id === 'topic' ? lesson.topic.title : current.label}</h1>
+        <Breadcrumbs items={[{ label: 'Главная', to: routes.home() }, { label: `Урок ${n}` }]} />
+        <p className={styles.kicker}>Урок {n}</p>
+        <h1 className={styles.title}>{lesson.title}</h1>
+        <p className={styles.lead}>{lesson.summary}</p>
+        <p className={styles.grammarRow}>
+          <LessonGrammar grammar={lesson.grammar} />
+        </p>
+        <div className={styles.progress}>
+          <ProgressBar value={doneCount / total} />
+          <span>
+            Пройдено: {doneCount}/{total}
+          </span>
+        </div>
+        {firstUndone === -1 && (
+          <p className={styles.finished}>
+            Урок пройден <Check />
+          </p>
+        )}
+        <div className={styles.actions}>
+          <Link to={routes.lessonStep(n, firstUndone === -1 ? 1 : firstUndone + 1)} className={buttonClassName('primary')}>
+            {firstUndone === -1 ? 'Пройти ещё раз' : doneCount > 0 ? 'Продолжить' : 'Начать'} <Arrow />
+          </Link>
+        </div>
       </header>
 
-      <div className={styles.body}>
-        {current.id === 'grammar' &&
-          lesson.grammar.map((section) => (
-            <GrammarSectionView
-              key={section.id}
-              section={section}
-              renderPhraseAction={speakAction}
-              renderGreek={exampleWord}
-            />
-          ))}
-
-        {current.id === 'verbs' && verbsRenderer(lesson)([...coreVerbs, ...lessonVerbs])}
-
-        {current.id === 'reading' &&
-          lesson.readings.map((reading) => (
-            <ReadingView
-              key={reading.id}
-              reading={reading}
-              verbs={getVerbs(knownVerbIds(lesson))}
-              renderAdd={(token, glossShown) => <TokenCard token={token} deckFor={wordDeck} translationShown={glossShown} />}
-            />
-          ))}
-
-        {current.id === 'words' && <LessonWords lesson={lesson} />}
-
-        {current.id === 'topic' && (
-          <>
-            <PhraseList phrases={lesson.topic.phrases} renderAction={speakAction} renderGreek={wordIn(decks.phrases, wordDeck)} />
-            <h2>Мини-презентация</h2>
-            <p>{lesson.topic.presentation.task}</p>
-            <PhraseList phrases={lesson.topic.presentation.sample} renderAction={speakAction} renderGreek={exampleWord} />
-          </>
-        )}
-
-        {current.id === 'drill' && <ConjugationDrill verbs={lessonVerbs} />}
-      </div>
-    </SidebarLayout>
+      <ol className={styles.steps}>
+        {lesson.steps.map((s, i) => {
+          const stage = s.stage && lesson.steps.findIndex((x) => x.stage === s.stage) === i ? lesson.stages[s.stage - 1] : undefined;
+          const current = i === firstUndone;
+          return (
+            <Fragment key={s.id}>
+              {stage && (
+                <li className={styles.stageRow} aria-hidden="true">
+                  {stage.title}
+                </li>
+              )}
+              <li className={current ? styles.stepHere : undefined} aria-current={current ? 'step' : undefined}>
+                <Link to={routes.lessonStep(n, i + 1)} className={styles.stepLink}>
+                  <span className={styles.stepNum}>{i + 1}</span>
+                  <span className={styles.stepName}>
+                    {s.title}
+                    {current && <span className={styles.here}>Вы здесь</span>}
+                  </span>
+                  <span className={styles.stepKind}>{kindTag(s)}</span>
+                  {isDone(s.id) && <Check className={styles.stepDone} />}
+                </Link>
+              </li>
+            </Fragment>
+          );
+        })}
+      </ol>
+    </div>
   );
+}
+
+function Step({ n, lesson, index }: { n: number; lesson: Course; index: number }) {
+  const step = lesson.steps[index]!;
+  const total = lesson.steps.length;
+  const navigate = useNavigate();
+  const { markDone } = useProgress(n, lesson);
+  const deck = useMemo(() => deckOf(n, lesson), [n, lesson]);
+  // Стабильная ссылка: упражнения держат её в зависимостях своей навигации.
+  const onGoal = useCallback(() => markDone(step.id), [markDone, step.id]);
+  useFocusMode();
+
+  useEffect(() => {
+    if (!GOAL_KINDS.has(step.kind)) markDone(step.id);
+    // Слова урока — в карточки, как только их показали.
+    if (step.kind === 'vocab') {
+      ensureDeck(deck);
+      addCards(deck.id, step.items.flatMap((item) => vocabWord(item) ?? []).map((w) => ({ greek: w.greek.replace(/…$/, ''), russian: w.russian })));
+    }
+  }, [step, markDone, deck]);
+
+  const stage = step.stage ? lesson.stages[step.stage - 1]?.title : undefined;
+  const last = index + 1 >= total;
+  const goNext = () => {
+    // replace: шаги урока — одна запись истории, «назад» ведёт туда, откуда пришли.
+    navigate(last ? routes.lesson(n) : routes.lessonStep(n, index + 2), { replace: true });
+    window.scrollTo({ top: 0 });
+  };
+  const goBack = () => navigate(index > 0 ? routes.lessonStep(n, index) : routes.lesson(n), { replace: index > 0 });
+  const { inner, host, nextRef } = useStepNavHost();
+
+  return (
+    <StepNavContext.Provider value={host}>
+      <div className={styles.stepPage}>
+        <header className={styles.stepHead}>
+          <Breadcrumbs items={[{ label: `Урок ${n}`, to: routes.lesson(n) }, { label: step.title }]} />
+          <p className={styles.kicker}>
+            Шаг {index + 1} из {total}
+            {stage && ` · ${stage}`}
+          </p>
+          <h1 className={styles.stepTitle}>{step.title}</h1>
+        </header>
+
+        {step.intro && <Callout>{step.intro}</Callout>}
+        <div className={styles.body}>
+          <StepBody step={step} deck={deck} verbIds={verbIdsOf(lesson)} draftKey={`${lesson.id}:${step.id}`} onGoal={onGoal} />
+        </div>
+
+        <nav className={styles.stepNav}>
+          <button type="button" className={styles.prevButton} onClick={inner?.back ?? goBack}>
+            <Arrow direction="left" /> {inner?.back || index > 0 ? 'Назад' : 'К уроку'}
+          </button>
+          <Button ref={nextRef} onClick={inner?.next ?? goNext} disabled={inner?.nextDisabled}>
+            {!inner?.next && last ? 'Конец урока' : 'Дальше'} <Arrow />
+          </Button>
+        </nav>
+      </div>
+    </StepNavContext.Provider>
+  );
+}
+
+interface BodyProps {
+  step: LessonStep;
+  deck: DeckRef;
+  /** Глаголы урока — для проверки сочинения. */
+  verbIds: readonly string[];
+  draftKey: string;
+  onGoal: () => void;
+}
+
+function StepBody({ step, deck, verbIds, draftKey, onGoal }: BodyProps) {
+  const word = wordIn(deck);
+  switch (step.kind) {
+    case 'vocab':
+      return <VocabList items={step.items} deck={deck} endings={step.endings} endingsNote={step.endingsNote} />;
+    case 'story':
+      return (
+        <>
+          {step.paragraphs.map((text, i) => (
+            <p key={i}>{text}</p>
+          ))}
+          {step.examples && <PhraseList phrases={step.examples} renderAction={speak} renderGreek={word} />}
+        </>
+      );
+    case 'choice':
+      return <ChoiceQuiz items={step.items} question={step.question} listen={step.listen} speakBefore onComplete={onGoal} />;
+    case 'tiles':
+      return <PhraseTiles items={step.items} onComplete={onGoal} />;
+    case 'text':
+      return <TextReader sentences={step.sentences} look={step.look} renderWord={word} />;
+    case 'composition':
+      return (
+        <CompositionEditor
+          draftKey={draftKey}
+          task={step.composition.task}
+          sample={step.composition.sample}
+          checklist={step.composition.checklist}
+          verbs={getVerbs([...verbIds])}
+          renderGreek={word}
+        />
+      );
+    default:
+      return null;
+  }
 }

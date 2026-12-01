@@ -1,5 +1,5 @@
 import type { DictEntry } from '../model/types';
-import { ACC_M, ADJ_F, ADJ_F_PL, ADJ_M_PL, ADJ_N, ADJ_N_PL, GEN_F, IND_F, IND_M, IND_N, PL_A } from './notes';
+import { ACC_M, ADJ_F, ADJ_F_PL, ADJ_M_PL, ADJ_N, ADJ_N_PL, GEN_F, IND_F, IND_M, IND_N, PL_A, PL_N } from './notes';
 import { LIBRARY_WORDS } from './library-words';
 import { PROVERB_WORDS } from './proverb-words';
 import { STORY_WORDS } from './story-words';
@@ -10,7 +10,6 @@ import { STORY_WORDS } from './story-words';
  * Требует вычитки носителем, как и весь греческий текст.
  */
 export const DICTIONARY: DictEntry[] = [
-  { greek: 'δύο', russian: 'два' },
   { greek: 'ένας/μία/ένα', russian: 'один, одна, одно; неопределённый артикль', forms: ['ένας', 'έναν', 'μία', 'μια', 'ένα', 'μιας', 'ενός'], why: { ένας: IND_M, έναν: { note: 'ένας в винительном падеже: у мужского рода появляется ν.', rule: 'article#indefinite' }, μία: IND_F, μια: IND_F, ένα: IND_N } },
   { greek: 'ο αδερφός', russian: 'брат', forms: ['αδερφό'], why: { αδερφό: ACC_M } },
   { greek: 'η αδερφή', russian: 'сестра' },
@@ -27,7 +26,7 @@ export const DICTIONARY: DictEntry[] = [
   { greek: 'πάω', russian: 'идти, ехать', forms: ['πας', 'πάει', 'πάμε', 'πάτε', 'πάνε'] },
   { greek: 'πηγαίνω', russian: 'идти, ехать', forms: ['πηγαίνει'] },
   { greek: 'φτάνω', russian: 'прибывать, доезжать', forms: ['φτάσουμε'] },
-  { greek: 'παίρνω', russian: 'брать', forms: ['πάρε', 'πάρτε'] },
+  { greek: 'παίρνω', russian: 'брать', forms: ['παίρνεις', 'παίρνει', 'παίρνουμε', 'παίρνετε', 'παίρνουν', 'πάρε', 'πάρτε'] },
   { greek: 'αγγίζω', russian: 'трогать', forms: ['αγγίζετε'] },
 
   // Служебные слова
@@ -102,7 +101,7 @@ export const DICTIONARY: DictEntry[] = [
   { greek: 'ο άντρας', russian: 'мужчина; муж', forms: ['άντρες'], why: { άντρες: { note: 'Множественное число: -ας → -ες.', rule: 'noun#plural' } } },
   { greek: 'αυτός', russian: 'он; этот', forms: ['αυτές', 'αυτά'], why: { αυτές: { note: 'αυτός во множественном числе, женский род: «они».', rule: 'pronoun#personal' }, αυτά: { note: 'αυτός во множественном числе, средний род: «они; это».', rule: 'pronoun#personal' } } },
   { greek: 'η εργασία', russian: 'задание, работа', forms: ['εργασίες'], why: { εργασίες: PL_A } },
-  { greek: 'ο καφές', russian: 'кофе', forms: ['καφέ'], why: { καφέ: ACC_M } },
+  { greek: 'ο καφές', russian: 'кофе', forms: ['καφέ', 'καφέδες'], why: { καφέ: ACC_M } },
   { greek: 'η μέρα', russian: 'день', forms: ['μέρες'], why: { μέρες: PL_A } },
   { greek: 'μικρός', russian: 'маленький', forms: ['μικρή', 'μικρό', 'μικρόν', 'μικρά', 'μικροί', 'μικρές'], why: { μικρή: ADJ_F, μικρό: ADJ_N, μικρά: ADJ_N_PL, μικροί: ADJ_M_PL, μικρές: ADJ_F_PL } },
   { greek: 'καλός', russian: 'хороший', forms: ['καλή', 'καλό'], why: { καλή: ADJ_F, καλό: ADJ_N } },
@@ -117,7 +116,7 @@ export const DICTIONARY: DictEntry[] = [
   { greek: 'χωριάτικος', russian: 'деревенский', forms: ['χωριάτικη'] },
   { greek: 'η λαϊκή', russian: 'уличный рынок (по дням недели)' },
   { greek: 'τα φιλιά', russian: 'поцелуи; «целую» в конце письма', forms: ['φιλιά'] },
-  { greek: 'το ψάρι', russian: 'рыба' },
+  { greek: 'το ψάρι', russian: 'рыба', forms: ['ψάρια'], why: { ψάρια: { note: 'Множественное число: -ι → -ια.', rule: 'noun#plural' } } },
   { greek: 'η ταβέρνα', russian: 'таверна' },
   { greek: 'η ώρα', russian: 'час; время', forms: ['ώρες'], why: { ώρες: PL_A } },
   { greek: 'το πλοίο', russian: 'корабль, паром' },
@@ -138,7 +137,7 @@ export const DICTIONARY: DictEntry[] = [
   { greek: 'το ηλιοβασίλεμα', russian: 'закат' },
   { greek: 'το μενού', russian: 'меню' },
   { greek: 'ο λογαριασμός', russian: 'счёт', forms: ['λογαριασμό'], why: { λογαριασμό: ACC_M } },
-  { greek: 'ο μουσακάς', russian: 'мусака (запеканка с баклажанами)', forms: ['μουσακά'], why: { μουσακά: ACC_M } },
+  { greek: 'ο μουσακάς', russian: 'мусака (запеканка с баклажанами)', forms: ['μουσακά', 'μουσακάδες'], why: { μουσακά: ACC_M } },
   { greek: 'η σαλάτα', russian: 'салат', forms: ['σαλάτες'], why: { σαλάτες: PL_A } },
   { greek: 'το αυτοκίνητο', russian: 'автомобиль, машина' },
   { greek: 'το μάθημα', russian: 'урок' },
@@ -149,7 +148,6 @@ export const DICTIONARY: DictEntry[] = [
   { greek: 'αρέσω', russian: 'нравиться (μου αρέσει — мне нравится)', forms: ['αρέσει', 'αρέσουν'] },
   { greek: 'επειδή', russian: 'так как, потому что' },
   { greek: 'ωραία', russian: 'прекрасно, здорово' },
-  { greek: 'δέκα', russian: 'десять' },
   // Названия букв (в рассказах об алфавите)
   { greek: 'το άλφα', russian: 'альфа (буква α)' },
   { greek: 'το βήτα', russian: 'вита (буква β)' },
@@ -189,6 +187,32 @@ export const DICTIONARY: DictEntry[] = [
   { greek: 'η αλήθεια', russian: 'правда; Αλήθεια; — «Правда?»' },
   { greek: 'βέβαια', russian: 'конечно' },
   { greek: 'χαίρω', russian: 'радоваться; Χαίρω πολύ — «Очень приятно» (дословно «радуюсь очень»)' },
+  // Уроки-сценки 2–3 «На рынке», «В таверне»
+  { greek: 'δίνω', russian: 'давать', forms: ['δίνεις', 'δίνει', 'δίνουμε', 'δίνετε', 'δίνουν'] },
+  { greek: 'φέρνω', russian: 'приносить', forms: ['φέρνεις', 'φέρνει', 'φέρνουμε', 'φέρνετε', 'φέρνουν'] },
+  { greek: 'παραγγέλνω', russian: 'заказывать', forms: ['παραγγέλνεις', 'παραγγέλνει', 'παραγγέλνουμε', 'παραγγέλνετε', 'παραγγέλνουν'] },
+  { greek: 'πληρώνω', russian: 'платить', forms: ['πληρώνεις', 'πληρώνει', 'πληρώνουμε', 'πληρώνετε', 'πληρώνουν'] },
+  { greek: 'το ευρώ', russian: 'евро (не меняется: ένα ευρώ, δέκα ευρώ)' },
+  { greek: 'το καρπούζι', russian: 'арбуз', forms: ['καρπούζια'], why: { καρπούζια: { note: 'Множественное число: -ι → -ια.', rule: 'noun#plural' } } },
+  { greek: 'το λεμόνι', russian: 'лимон', forms: ['λεμόνια'], why: { λεμόνια: { note: 'Множественное число: -ι → -ια.', rule: 'noun#plural' } } },
+  { greek: 'το κιλό', russian: 'килограмм, кило', forms: ['κιλά'], why: { κιλά: PL_N } },
+  { greek: 'τα ρέστα', russian: 'сдача (всегда во множественном числе)' },
+  { greek: 'το δώρο', russian: 'подарок' },
+  { greek: 'το σουβλάκι', russian: 'сувлаки (мясо на шпажке)' },
+  { greek: 'φρέσκος', russian: 'свежий', forms: ['φρέσκη', 'φρέσκο'], why: { φρέσκη: ADJ_F, φρέσκο: ADJ_N } },
+  { greek: 'αμέσως', russian: 'сейчас же, сразу' },
+  { greek: 'ορίστε', russian: 'вот, пожалуйста (когда что-то даёшь)' },
+  { greek: 'συγγνώμη', russian: 'извините, прости' },
+  { greek: 'το Σαββατοκύριακο', russian: 'выходные (суббота и воскресенье); Καλό Σαββατοκύριακο! — «Хороших выходных!»' },
+  { greek: 'το ταξί', russian: 'такси' },
+  { greek: 'α', russian: 'а! (удивление, догадка)' },
+  { greek: 'ω', russian: 'о! (удивление)' },
+  // Числа до десяти (остальные — в словаре раньше)
+  { greek: 'τρία', russian: 'три (средний род; ж. и м. — τρεις)' },
+  { greek: 'τέσσερα', russian: 'четыре (средний род; ж. и м. — τέσσερις)' },
+  { greek: 'έξι', russian: 'шесть' },
+  { greek: 'οχτώ', russian: 'восемь (пишут и οκτώ)' },
+  { greek: 'δέκα', russian: 'десять' },
   // Раздел «Тексты»
   ...LIBRARY_WORDS,
   ...STORY_WORDS,

@@ -1,10 +1,8 @@
-import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLocation } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration, useLocation, useParams } from 'react-router';
 import { AlphabetPage } from '@/pages/alphabet';
-import { UrokPage } from '@/pages/urok';
 import { CardsPage } from '@/pages/cards';
 import { DayRoute, TodayPage } from '@/pages/daily';
-import { HomePage } from '@/pages/home';
-import { LessonPage } from '@/pages/lesson';
+import { LessonPage, LessonsPage } from '@/pages/lesson';
 import { MainPage } from '@/pages/main';
 import { CollectionPage, ProfilePage } from '@/pages/profile';
 import { GrammarPage, GrammarTopicPage } from '@/pages/grammar';
@@ -33,19 +31,25 @@ function Layout() {
   );
 }
 
+function UrokRedirect() {
+  const { lessonId, '*': rest } = useParams();
+  return <Navigate to={`/lesson/${lessonId}${rest ? `/${rest}` : ''}`} replace />;
+}
+
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      // Главная — прогресс по зонам; карта «Истории» — /story. Уроки и тексты открываются по прямым ссылкам.
+      // Главная — прогресс по зонам; уроки — /lessons, карта «Истории» — /island.
       { path: '/', element: <MainPage /> },
       { path: '/island', element: <StoryPage /> },
       { path: '/profile', element: <ProfilePage /> },
       { path: '/profile/collection', element: <CollectionPage /> },
-      { path: '/lessons', element: <HomePage /> },
+      { path: '/lessons', element: <LessonsPage /> },
       { path: '/lesson/:lessonId', element: <LessonPage /> },
-      { path: '/urok/:lessonId', element: <UrokPage /> },
-      { path: '/urok/:lessonId/:step', element: <UrokPage /> },
+      { path: '/lesson/:lessonId/:step', element: <LessonPage /> },
+      // Пилот жил на /urok (2026-11-29) — старые ссылки ведут на урок.
+      { path: '/urok/:lessonId/*', element: <UrokRedirect /> },
       { path: '/cards', element: <CardsPage /> },
       { path: '/today', element: <TodayPage /> },
       { path: '/today/:date', element: <DayRoute /> },
