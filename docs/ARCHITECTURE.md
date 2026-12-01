@@ -267,7 +267,7 @@ docs/curriculum.md                 план всех 16 уроков (глаго
   Названия наборов урока синхронизируются с данными (`ensureDeck`).
 - **Экзамены** — `features/exam`: общий `Exam` (id, title, build, rules) со строгими правилами,
   результат `verbs-first:exam:<id>` (`id` — номер урока или `alphabet`). Наборы заданий:
-  `buildAlphabetExam()` (из `SOUND_QUIZ`, `WORD_QUIZ`, `MARKS_QUIZ`, порядка `LETTERS`) и
+  `buildAlphabetExam()` (из `SOUND_QUIZ`, `WORD_QUIZ`, `MARKS_QUIZ`; порядка букв нет — решение владельца, 2026-12-01) и
   `buildLessonExam(lesson)` — собирает задания из данных
   урока (глаголы → `buildRussian`/`buildGreek`, фразы translate/dictation/oral из шагов и ДЗ
   без повторов с таблицей, `vocabulary`, `readings[].questions`); засчитывается только

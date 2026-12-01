@@ -21,29 +21,9 @@ function toChoice(
   return { id, type: 'choice', label, prompt: item.prompt, greekPrompt, options, answer: options.indexOf(item.answer), speak };
 }
 
-/** Строчная буква для показа (у сигмы в данных «σ / ς»). */
-const lower = (i: number) => LETTERS[i]!.lower.split(' / ')[0]!;
-
-/** «Какая буква идёт после λ?» — порядок алфавита. */
-function orderQuestion(at: number): ChoiceQuestion {
-  const answer = lower(at + 1);
-  const wrong = shuffle(LETTERS.map((_, i) => i).filter((i) => i !== at + 1 && i !== at))
-    .slice(0, OPTIONS - 1)
-    .map(lower);
-  const options = shuffle([answer, ...wrong]);
-  return {
-    id: `order:${at}`,
-    type: 'choice',
-    label: 'Порядок букв',
-    prompt: `Какая буква идёт после ${lower(at)}?`,
-    greekPrompt: false,
-    options,
-    answer: options.indexOf(answer),
-  };
-}
-
 /**
- * Экзамен по всему разделу «Алфавит»: буквы, сочетания, чтение слов, ударение и знаки, порядок.
+ * Экзамен по всему разделу «Алфавит»: буквы, сочетания, чтение слов, ударение и знаки — то, что нужно для чтения.
+ * Порядка букв нет: для чтения он не нужен, его тренирует шаг и тренажёр «Алфавит по порядку» (решение владельца, 2026-12-01).
  * 20 вопросов с вариантами; озвучка — только в разборе (иначе она подсказывает).
  */
 export function buildAlphabetExam(): ExamQuestion[] {
@@ -57,12 +37,9 @@ export function buildAlphabetExam(): ExamQuestion[] {
       .slice(0, 3)
       .map((q) => toChoice(q, combos, 'Сочетание → звук', true, `combo:${q.prompt}`, false)),
     ...shuffle(WORD_QUIZ)
-      .slice(0, 6)
+      .slice(0, 8)
       .map((q) => toChoice(q, WORD_QUIZ, 'Как читается', true, `word:${q.prompt}`)),
     ...MARKS_QUIZ.map((q, i) => toChoice(q, MARKS_QUIZ, 'Ударение и знаки', false, `mark:${i}`)),
-    ...shuffle(LETTERS.slice(0, -1).map((_, i) => i))
-      .slice(0, 2)
-      .map(orderQuestion),
   ];
   return shuffle(questions);
 }
