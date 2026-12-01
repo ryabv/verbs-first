@@ -62,16 +62,13 @@ export function CardsIcon(props: IconProps) {
   );
 }
 
-/** Маяк — раздел «История» (сериал про остров). */
-export function LighthouseIcon(props: IconProps) {
+/** Свиток — раздел «Сказки» (легенды и мифы Кипра). */
+export function ScrollIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M9.5 9h5l1.5 12H8L9.5 9z" />
-      <path d="M10 6h4v3h-4z" />
-      <path d="M12 3v3" />
-      <path d="M9 14.5h6.3M8.6 18h6.8" />
-      <path d="M17 5.5l3-1.5M17 8.5l3 1.5M7 5.5 4 4M7 8.5 4 10" />
-      <path d="M5 21h14" />
+      <path d="M18 17V5.5A2.5 2.5 0 0 0 15.5 3H5.5A2.5 2.5 0 0 0 3 5.5V7h4" />
+      <path d="M5.5 3A2.5 2.5 0 0 1 8 5.5V18.5A2.5 2.5 0 0 0 10.5 21h8a2.5 2.5 0 0 0 2.5-2.5V17H10.5v1.5A2.5 2.5 0 0 1 8 21" />
+      <path d="M11 8h4M11 11.5h4" />
     </Svg>
   );
 }
