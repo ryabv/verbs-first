@@ -1,8 +1,10 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, useCallback, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { AlphabetTable, LETTERS } from '@/entities/alphabet';
 import type { LessonStep } from '@/entities/lesson';
 import { readExamResult } from '@/features/exam';
 import { progressKey, useLessonProgress } from '@/features/lesson-progress';
+import { SpeakButton } from '@/features/pronounce';
 import { routes } from '@/shared/config/routes';
 import { useFocusMode } from '@/shared/lib/focus-mode';
 import { StepNavContext, useStepNavHost } from '@/shared/lib/step-nav';
@@ -21,6 +23,8 @@ const TOTAL = PROLOGUE_STEPS.length;
 const HISTORY = { label: 'Уроки', to: routes.lessons() };
 const PROLOGUE = { label: 'Алфавит', to: routes.alphabet() };
 const READ_AFTER_MS = 10_000;
+/** Заметка на прогресс не влияет; ссылка стабильная (см. onGoal в Step). */
+const NO_GOAL = () => undefined;
 
 /** Прогресс пролога — та же запись, что у прежнего курса чтения (`reading`); экзамен засчитан, только когда сдан. */
 function usePrologueProgress() {
@@ -32,6 +36,13 @@ function usePrologueProgress() {
   }, [examPassed, setDone]);
   return progress;
 }
+
+/** Тренажёры алфавита — разделы справочника (AlphabetPage, SECTIONS с practice). */
+const TRAINERS = [
+  { id: 'sounds', title: 'Буква → звук', text: 'Какой звук даёт буква или пара букв.' },
+  { id: 'words', title: 'Как читается слово', text: 'Выбрать верное чтение среди похожих.' },
+  { id: 'order', title: 'Алфавит по порядку', text: 'Нажимать буквы от α до ω — каждая звучит вслух.' },
+];
 
 /** /alphabet — оглавление пролога, как страница главы: шаги подряд, этапы — заголовки, заметки Анны — под своим шагом. */
 export function PrologueOverview() {
@@ -90,6 +101,39 @@ export function PrologueOverview() {
         </div>
       </header>
 
+      <section className={styles.block} aria-labelledby="all-letters">
+        <div className={styles.blockHead}>
+          <h2 id="all-letters" className={styles.blockTitle}>
+            Весь алфавит
+          </h2>
+          <Link to={routes.alphabetReference('letters')} className={styles.refLink}>
+            С примерами слов <Arrow />
+          </Link>
+        </div>
+        <AlphabetTable letters={LETTERS} renderSpeak={(text) => <SpeakButton text={text} />} />
+      </section>
+
+      <section className={styles.block} aria-labelledby="trainers">
+        <h2 id="trainers" className={styles.blockTitle}>
+          Тренажёры
+        </h2>
+        <p className={styles.blockLead}>В любой момент, сколько угодно раз — неважно, где вы в курсе.</p>
+        <ul className={styles.trainers}>
+          {TRAINERS.map((t) => (
+            <li key={t.id}>
+              <Link to={routes.alphabetReference(t.id)} className={styles.trainer}>
+                <span className={styles.trainerTitle}>{t.title}</span>
+                <span className={styles.trainerText}>{t.text}</span>
+                <span className={styles.trainerGo}>
+                  Тренироваться <Arrow />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <h2 className={styles.blockTitle}>Шаги курса</h2>
       <ol className={styles.steps}>
         {PROLOGUE_STEPS.map((s, i) => {
           const stage = PROLOGUE_STAGES.find((st) => st.first === s.id);
@@ -140,6 +184,8 @@ function Step({ step, index }: { step: LessonStep; index: number }) {
     if (!GOAL_KINDS.has(step.kind)) markDone(step.id);
   }, [markDone, step]);
   useFocusMode();
+  // Стабильная ссылка: упражнение кладёт onComplete в свою навигацию (step-nav), новая функция на каждый рендер — цикл.
+  const onGoal = useCallback(() => markDone(step.id), [markDone, step.id]);
 
   const stage = step.stage ? PROLOGUE_STAGES[step.stage - 1]?.title : 'Итог';
   const last = index + 1 >= TOTAL;
@@ -166,7 +212,7 @@ function Step({ step, index }: { step: LessonStep; index: number }) {
 
       {step.intro && <Callout>{step.intro}</Callout>}
       <div className={styles.body}>
-        <ReadingStep step={step} onGoal={() => markDone(step.id)} />
+        <ReadingStep step={step} onGoal={onGoal} />
       </div>
 
       {notes.length > 0 && (
@@ -226,7 +272,7 @@ export function PrologueNotePage({ note }: { note: PrologueNote }) {
       </header>
 
       <div className={styles.note}>
-        <ReadingStep step={note.step} onGoal={() => undefined} />
+        <ReadingStep step={note.step} onGoal={NO_GOAL} />
       </div>
 
       <div className={styles.actions}>

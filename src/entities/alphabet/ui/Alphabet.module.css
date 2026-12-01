@@ -35,3 +35,13 @@
 .comboSound { font-size: 1.1rem; font-weight: 600; color: var(--brand); }
 .rule { margin: 0.3rem 0 0.5rem; }
 .examples { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+
+/* Весь алфавит одной таблицей (AlphabetTable): 8 колонок на компьютере, 4 — на телефоне. */
+.table { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.cell { display: grid; justify-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: var(--radius); background: var(--surface-muted); text-align: center; }
+.cellGlyph { font-size: 1.6rem; font-weight: 600; line-height: 1.1; color: var(--text); letter-spacing: 0.04em; }
+.cellSound { font-size: 0.85rem; color: var(--accent-strong); }
+.cellName { display: inline-flex; align-items: center; gap: 2px; font-size: 0.8rem; color: var(--text-muted); }
+@media (max-width: 700px) {
+  .table { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

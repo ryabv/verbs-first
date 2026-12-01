@@ -1,10 +1,25 @@
 /*
  * Палитра — эгейская: белёные стены, синее море, терракота амфор, олива.
  * Тёплый серый для поверхностей, терракотовый бренд, эгейский синий для ссылок и кнопок.
- * Основной текст — системный шрифт; крупные заголовки — Alegreya (есть кириллица и греческий).
+ * Основной текст — системный шрифт; крупные заголовки — Alegreya (кириллица и латиница).
+ * Греческие буквы в заголовках — обычным системным шрифтом (`Greek Plain` ниже): в Alegreya они почти рукописные,
+ * новичку трудно читать (решение владельца, 2026-12-01).
  *
  * .light-palette — светлая палитра в любой теме (метки на вечерней карте: светлые, как подсвеченные таблички).
  */
+@font-face {
+  font-family: 'Greek Plain';
+  font-weight: 400;
+  src: local('Helvetica Neue'), local('HelveticaNeue'), local('Segoe UI'), local('Roboto'), local('Arial');
+  unicode-range: U+0370-03FF, U+1F00-1FFF;
+}
+@font-face {
+  font-family: 'Greek Plain';
+  font-weight: 700;
+  src: local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Segoe UI Bold'), local('Roboto Bold'), local('Arial Bold');
+  unicode-range: U+0370-03FF, U+1F00-1FFF;
+}
+
 :root,
 .light-palette {
   --bg: #ffffff;
@@ -35,7 +50,7 @@
   --danger-soft: #feeeed;
   --radius: 6px;
   --font: BlinkMacSystemFont, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-display: Alegreya, Georgia, 'Times New Roman', serif;
+  --font-display: 'Greek Plain', Alegreya, Georgia, 'Times New Roman', serif;
   --font-mono: Consolas, 'Lucida Console', Menlo, Monaco, monospace;
   --header-height: 64px;
   --sidebar-width: 249px;

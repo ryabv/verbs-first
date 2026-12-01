@@ -10,6 +10,23 @@
 .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
 .refLink { font-size: 0.95rem; }
 
+/* Весь алфавит и тренажёры — над шагами курса; карточки тренажёров — как на Главной (фон поверхности, скругление). */
+.block { margin: 28px 0 0; }
+.blockHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.blockTitle { margin: 28px 0 12px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-subtle); font-family: inherit; }
+.block .blockTitle { margin-top: 0; }
+.blockLead { margin: -6px 0 12px; color: var(--text-muted); font-size: 0.95rem; }
+.trainers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.trainer { display: grid; gap: 4px; height: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: var(--radius); border: 2px solid transparent; background: var(--surface-muted); color: var(--text); text-decoration: none; }
+.trainer:hover { border-color: var(--border-strong); }
+.trainerTitle { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+.trainerText { color: var(--text-muted); font-size: 0.92rem; line-height: 1.45; }
+.trainerGo { margin-top: 6px; color: var(--accent); font-size: 0.92rem; }
+.trainer:hover .trainerGo { color: var(--brand); }
+@media (max-width: 700px) {
+  .trainers { grid-template-columns: 1fr; }
+}
+
 /* Оглавление: шаги подряд, этапы — тихие заголовки, заметки Анны — с отступом под своим шагом. */
 .steps { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--border); }
 .steps > li { border-bottom: 1px solid var(--border); }

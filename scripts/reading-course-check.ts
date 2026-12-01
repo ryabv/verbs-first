@@ -5,7 +5,7 @@
  *   pnpm reading:check
  */
 import { COMBINATIONS } from '@/entities/alphabet/data/combinations';
-import { READING_COURSE, SOUND_DECOYS } from '@/entities/alphabet/data/course';
+import { READ_DECOYS, READING_COURSE, SOUND_DECOYS } from '@/entities/alphabet/data/course';
 import { LETTERS } from '@/entities/alphabet/data/letters';
 import { STRESS_EXAMPLES } from '@/entities/alphabet/data/stress';
 import type { LessonStep } from '@/entities/lesson/model/types';
@@ -91,6 +91,15 @@ for (const s of READING_COURSE.steps)
     for (const i of s.items) {
       if (!SOUND_DECOYS[i.answer]) problems.push(`${s.id}: у «${i.answer}» нет вариантов на слух (SOUND_DECOYS)`);
       for (const d of i.distractors ?? []) if (sound(d) === sound(i.answer)) problems.push(`${s.id}: «${d}» звучит как «${i.answer}»`);
+    }
+
+// «Как читается»: у каждого слова — свои ошибки чтения (READ_DECOYS), все разные и не совпадают с ответом.
+for (const s of READING_COURSE.steps)
+  if (s.kind === 'choice' && !s.listen && s.question === 'Как читается?')
+    for (const i of s.items) {
+      if (!READ_DECOYS[i.prompt]) problems.push(`${s.id}: у «${i.prompt}» нет ошибок чтения (READ_DECOYS)`);
+      const ds = i.distractors ?? [];
+      if (new Set([i.answer, ...ds]).size !== ds.length + 1) problems.push(`${s.id}: у «${i.prompt}» вариант совпадает с ответом или повторяется`);
     }
 
 // Чтение русскими буквами: ударение на том же слоге, что в греческом (считаем с конца слова). Безударная ι/η/υ/ει/οι
