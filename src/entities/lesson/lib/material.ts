@@ -1,5 +1,22 @@
 import type { Course, LessonStep, Phrase } from '../model/types';
 
+/** «Урок» прочитанного — сказок и текстов: не урок «сейчас», но в дни идёт, как пройденное. */
+export const READ_LESSON = -2;
+
+/** Прочитанная сказка или текст как материал повторения: все фразы, вопросы к тексту — если есть. */
+export function readingMaterial(
+  key: string,
+  label: string,
+  sentences: readonly Phrase[],
+  questions: readonly { question: string; options: string[]; answer: number }[] = [],
+): LessonMaterial {
+  const list = sentences.map((s) => ({ greek: s.greek, russian: s.russian }));
+  const texts: MaterialText[] = questions.length
+    ? [{ id: key, title: label, sentences: list, questions: questions.map((q) => ({ prompt: q.question, options: q.options, answer: q.answer })) }]
+    : [];
+  return { lesson: READ_LESSON, key, label, sentences: list, texts };
+}
+
 /** Вопрос к сценке: варианты по-русски, верный — `answer`. */
 export interface MaterialQuestion {
   prompt: string;
@@ -17,8 +34,10 @@ export interface MaterialText {
 
 /** Материал урока для повторения (ежедневные, фразы карточек): фразы и сценки пройденных шагов. */
 export interface LessonMaterial {
-  /** Номер урока (с 1). */
+  /** Номер урока (с 1); прочитанное (сказки, тексты) — `READ_LESSON`. */
   lesson: number;
+  /** Префикс ключей заданий: `u1` — урок 1, `tale3` — сказка 3, `x:id` — текст. */
+  key: string;
   /** Подпись источника: «Урок 1». */
   label: string;
   /** Отдельные фразы: примеры слов, фразы из плиток и пропусков, реплики сценки, пример рассказа о себе. */
@@ -79,5 +98,5 @@ export function lessonMaterial(n: number, course: Course, done?: ReadonlySet<str
       });
     }
   });
-  return { lesson: n, label: `Урок ${n}`, sentences, texts };
+  return { lesson: n, key: `u${n}`, label: `Урок ${n}`, sentences, texts };
 }

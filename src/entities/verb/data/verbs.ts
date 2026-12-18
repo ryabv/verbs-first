@@ -1,4 +1,5 @@
 import type { Verb } from '../model/types';
+import { MORE_VERBS } from './verbs-more';
 
 /**
  * Словарь глаголов. Формы хранятся явно, а не генерируются правилами:
@@ -418,4 +419,5 @@ const verbs: Verb[] = [
   },
 ];
 
-export const VERBS: Record<string, Verb> = Object.fromEntries(verbs.map((v) => [v.id, v]));
+/** Глаголы уроков и глаголы сказок, текстов, пословиц (`verbs-more.ts`): у каждого глагола словаря — таблица. */
+export const VERBS: Record<string, Verb> = Object.fromEntries([...verbs, ...MORE_VERBS].map((v) => [v.id, v]));

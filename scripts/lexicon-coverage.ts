@@ -14,6 +14,8 @@ import { OLYMPUS, SETTLEMENTS } from '@/pages/story/lib/cyprus';
 import { VESSELS } from '@/entities/vessel/data/catalog';
 import { GREETINGS } from '@/pages/main/lib/greeting';
 import { PROVERBS } from '@/entities/proverb';
+import { allVerbs } from '@/entities/verb';
+import { isVerbLemma } from './verb-lemmas';
 
 const texts: string[] = [];
 const lessons = getLessonCatalog()
@@ -127,4 +129,8 @@ if (badWhy.length) console.log(`«Почему так?» с ошибками:\n$
 // Грамматика уроков-сценок ссылается на существующие правила справочника.
 const badGrammar = SCENE_LESSONS.flatMap((l) => (l.grammar ?? []).filter((g) => g.rule && !rules.has(g.rule)).map((g) => `${l.title}: нет правила ${g.rule}`));
 if (badGrammar.length) console.log(`Грамматика уроков с ошибками:\n${badGrammar.join('\n')}`);
-process.exitCode = list.length || badWhy.length || badGrammar.length ? 1 : 0;
+// У каждого глагола словаря — таблица форм (entities/verb/data): иначе его не потренировать (решение владельца, 2026-12-18).
+const tabled = new Set(allVerbs().map((v) => v.lemma));
+const noTable = [...new Set(DICTIONARY.filter((e) => isVerbLemma(e.greek) && !tabled.has(e.greek)).map((e) => e.greek))];
+if (noTable.length) console.log(`Глаголы без таблицы форм (entities/verb/data/verbs-more.ts):\n${noTable.join(', ')}`);
+process.exitCode = list.length || badWhy.length || badGrammar.length || noTable.length ? 1 : 0;

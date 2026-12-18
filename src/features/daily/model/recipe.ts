@@ -26,7 +26,10 @@ export type DailyGroup = 'form' | 'listen' | 'translate' | 'word' | 'text';
 export interface DailyTask {
   key: string;
   group: DailyGroup;
-  /** Урок, к материалу которого задание: 0 — алфавит (урок 0), −1 — слова урока 1 для новичка (пока ничего не пройдено). */
+  /**
+   * Урок, к материалу которого задание: 0 — алфавит (урок 0), −1 — слова урока 1 для новичка (пока ничего не пройдено),
+   * −2 — прочитанные сказки и тексты (`READ_LESSON`).
+   */
   lesson: number;
   task: PracticeTask;
   /** Текст, на который ссылаются номера предложений задания. */
@@ -57,7 +60,7 @@ export const DAY_PARTS: readonly DailyPart[] = [
   { id: 'listen', title: 'На слух', note: 'услышать и узнать', groups: ['listen'], size: 5, seconds: 10 },
   { id: 'form', title: 'Формы', note: 'глагол в нужной форме', groups: ['form'], size: 5, seconds: 15 },
   { id: 'translate', title: 'Перевод', note: 'собрать фразу из слов', groups: ['translate'], size: 4, seconds: 25 },
-  { id: 'text', title: 'Сценки', note: 'вопросы к сценкам уроков', groups: ['text'], size: 4, seconds: 20 },
+  { id: 'text', title: 'Сценки', note: 'вопросы к сценкам и текстам', groups: ['text'], size: 4, seconds: 20 },
 ];
 /** Часть дня, к которой относится задание. */
 export const partOf = (t: Pick<DailyTask, 'group'>): DailyPart => DAY_PARTS.find((p) => p.groups.includes(t.group)) ?? DAY_PARTS[0]!;
@@ -118,7 +121,7 @@ export function buildPool({ material: lessons, tenses, first, alphabet = [], lex
   const words = (text: string) => lexicon.analyze(text).filter((t) => t.isWord);
 
   for (const material of lessons) {
-    const id = `u${material.lesson}`;
+    const id = material.key;
     const label = material.label;
     const lesson = material.lesson;
     // 1. Слова урока: «что значит» — из пройденных фраз.
@@ -131,9 +134,9 @@ export function buildPool({ material: lessons, tenses, first, alphabet = [], lex
       const others = list.filter((_, j) => j !== i);
       const tokens = words(s.greek);
 
-      // На слух: верная фраза и две другие той же недели.
+      // На слух: верная фраза и две другие того же урока (сказки, текста); длинные фразы сказок — не на слух.
       const wrong = decoys(others, s, 2, `${base}:listen`, (a, b) => plain(a.greek) === plain(b.greek) || a.russian === b.russian);
-      if (wrong.length === 2) {
+      if (wrong.length === 2 && tokens.length <= 12) {
         const options = [s, ...wrong];
         add({
           key: `${base}:listen`,
@@ -227,7 +230,7 @@ export function buildPool({ material: lessons, tenses, first, alphabet = [], lex
           sentences: text.sentences,
           withTranslation: false,
           phrase: text.sentences[0]!,
-          source: `${label} · ${text.title}`,
+          source: text.title === label ? label : `${label} · ${text.title}`,
         });
       });
     }
@@ -238,7 +241,7 @@ export function buildPool({ material: lessons, tenses, first, alphabet = [], lex
   if (first) {
     // Слова урока 1 для новичка: те, что ещё не пришли из пройденного, — с уроком 0 (только в днях новичка).
     const novice = new Map<string, DailyTask>();
-    addWords(novice, `u${first.lesson}`, -1, first.sentences, 'Слова урока 1', lexicon);
+    addWords(novice, first.key, -1, first.sentences, 'Слова урока 1', lexicon);
     for (const [k, t] of novice) if (!pool.has(k)) pool.set(k, t);
     const forms = [
       ...new Map(

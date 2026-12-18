@@ -65,7 +65,7 @@ export function buildSentenceIndex(material: readonly LessonMaterial[], lexicon:
   };
   for (const m of material) {
     m.sentences.forEach((s) => add(s, m.label));
-    m.texts.forEach((t) => t.sentences.forEach((s) => add(s, `${m.label} · ${t.title}`)));
+    m.texts.forEach((t) => t.sentences.forEach((s) => add(s, t.title === m.label ? m.label : `${m.label} · ${t.title}`)));
   }
 
   const decoysFor = (o: Occurrence, lemma: string): string[] => {

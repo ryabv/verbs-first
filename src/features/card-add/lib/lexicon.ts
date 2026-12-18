@@ -109,7 +109,7 @@ function verbWhy({ verb, tense, persons }: VerbMatch): FormNote {
     return { note: `${time}, ${who}: ${how}.`, rule: 'verb#echo' };
   }
   if (tense === 'present') return { note: `Настоящее время, ${who}: лицо видно по окончанию.`, rule: 'verb#present' };
-  if (verb.group === 'irregular') return { note: `Прошедшее время, ${who}: у ${lemma} эту форму нужно запомнить.`, rule: 'verb#past-irregular' };
+  if (verb.group === 'irregular' || verb.group === 'deponent') return { note: `Прошедшее время, ${who}: у ${lemma} эту форму нужно запомнить.`, rule: 'verb#past-irregular' };
   return { note: `Прошедшее время, ${who}: к основе добавился согласный, ударение — на третьем слоге с конца.`, rule: 'verb#past' };
 }
 

@@ -12,6 +12,8 @@ interface IndexEntry {
   verb: Verb;
   stem: Stem;
   person: Person;
+  /** Форма с ударением, нижний регистр: πήγες — не πηγές («источники»). */
+  form: string;
 }
 
 export interface VerbMatch {
@@ -41,7 +43,7 @@ function buildIndex(verbs: readonly Verb[]): Map<string, IndexEntry[]> {
         for (const form of raw.split('/')) {
           const k = key(form);
           const list = index.get(k) ?? [];
-          list.push({ verb, stem, person: person as Person });
+          list.push({ verb, stem, person: person as Person, form: form.toLowerCase() });
           index.set(k, list);
         }
       });
@@ -88,8 +90,12 @@ export function createAnalyzer(verbs: readonly Verb[]) {
     const tokens = tokenize(text);
     const words = tokens.filter((t) => t.isWord);
     words.forEach((token, i) => {
-      const entries = index.get(token.key);
-      if (!entries) return;
+      // Слово с ударением должно совпасть и ударением (πηγές — «источники», а не πήγες); без ударения
+      // (заглавные, односложные) — по буквам.
+      const lower = token.text.toLowerCase();
+      const accented = lower !== token.key;
+      const entries = index.get(token.key)?.filter((e) => !accented || e.form === lower);
+      if (!entries?.length) return;
       const prev = words[i - 1]?.key;
       const prev2 = words[i - 2]?.key;
       const afterTha = prev === 'θα';

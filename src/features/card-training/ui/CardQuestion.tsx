@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { checkGreek, shuffle, stageOf, type Card, type Stage } from '@/entities/card';
-import { isServiceWord } from '@/entities/dictionary';
+import { formSense, isServiceWord } from '@/entities/dictionary';
+import { verbFormSense } from '@/entities/verb';
 import { SpeakButton } from '@/features/pronounce';
 import type { AnswerVerdict } from '@/shared/lib/greek';
 import { Button } from '@/shared/ui/button';
@@ -142,6 +143,8 @@ interface Ask {
   options?: string[];
   right: string;
   lang: 'el' | 'ru';
+  /** Что показать в ответе, если спрашивали значение формы, а не слова: «το — артикль среднего рода». */
+  reveal?: { greek: string; russian: string };
 }
 
 function makeAsk(card: Card, stage: CheckProps['stage'], examples: readonly WordSentence[], allCards: readonly Card[]): Ask {
@@ -159,6 +162,9 @@ function makeAsk(card: Card, stage: CheckProps['stage'], examples: readonly Word
   };
   if (stage === 'recognize') {
     const sentence = pickSentence(examples, card.shown);
+    // Во фразе спрашиваем значение этой формы: το — «артикль среднего рода», είσαι — «(ты) есть».
+    const sense = sentence && (formSense(card.greek, sentence.form) ?? verbFormSense(card.greek, sentence.form));
+    const right = sense ?? card.russian;
     return {
       sentence,
       label: sentence ? 'Что значит выделенное слово?' : 'Что значит слово?',
@@ -171,9 +177,10 @@ function makeAsk(card: Card, stage: CheckProps['stage'], examples: readonly Word
           {card.greek} <SpeakButton text={card.greek} />
         </span>
       ),
-      options: others((c) => c.russian),
-      right: card.russian,
+      options: shuffle([right, ...others((c) => c.russian).filter((t) => t !== card.russian)]),
+      right,
       lang: 'ru',
+      reveal: sense ? { greek: sentence.form.toLowerCase(), russian: sense } : undefined,
     };
   }
   if (stage === 'recall') {
@@ -267,10 +274,11 @@ function Check({ card, stage, examples, allCards, frame, onAnswer, onNext }: Che
             <strong>{VERDICT[verdict]}</strong>
             <div className={styles.reveal}>
               <span lang="el" className={styles.revealGreek}>
-                {card.greek}
+                {ask.reveal?.greek ?? card.greek}
               </span>
-              <SpeakButton text={card.greek} />
-              <span className={styles.revealRussian}>— {card.russian}</span>
+              {/* У формы своей озвучки нет — она звучит во фразе ниже. */}
+              {!ask.reveal && <SpeakButton text={card.greek} />}
+              <span className={styles.revealRussian}>— {ask.reveal?.russian ?? card.russian}</span>
             </div>
           </div>
           {ask.sentence && (

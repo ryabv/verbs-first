@@ -7,6 +7,7 @@ import { getLesson, getLessonCatalog } from '@/entities/lesson';
 import { PRACTICE_KINDS, STORY_CHAPTERS, STORY_PLACES, WEEK_MATERIAL, type StoryChapter } from '@/entities/story';
 import { analyzePhrase, lookupToken } from '@/features/card-add/lib/lexicon';
 import { MAP_H, MAP_W } from '@/pages/story/lib/cyprus';
+import { isVerbLemma } from './verb-lemmas';
 
 const errors: string[] = [];
 const notes: string[] = [];
@@ -20,7 +21,6 @@ for (const { id, available } of getLessonCatalog()) {
 }
 /** Глаголы-выражения, которые урок даёт целиком, без спряжения: «Με λένε» — «меня зовут» (урок 1). */
 const SET_PHRASE_VERBS = new Set(['λένε', 'λέτε', 'αρέσει']);
-const RUSSIAN_VERB = /^(\S+(ть|ться|чь|чься|сти|стись))\b/;
 
 const norm = (s: string) =>
   s
@@ -161,13 +161,14 @@ function checkVerbs(lesson: number, err: (what: string) => void, greek: readonly
     for (const t of analyzePhrase(text)) {
       if (!t.isWord) continue;
       if (t.verb) {
+        if (SET_PHRASE_VERBS.has(t.text)) continue;
         const from = verbLesson.get(t.verb.verb.id);
         if (from === undefined || from > lesson) outside.add(`${t.text} (${t.verb.verb.lemma}, урок ${from ?? '?'})`);
         continue;
       }
-      // Глагол не из уроков (есть только в словаре): перевод — русский инфинитив.
+      // Глагол не из таблиц (есть только в словаре): словарная форма на -ω / -μαι.
       const entry = lookupToken(t);
-      if (entry && !SET_PHRASE_VERBS.has(t.text) && RUSSIAN_VERB.test(entry.russian)) outside.add(`${t.text} (${entry.greek}, не из уроков)`);
+      if (entry && !SET_PHRASE_VERBS.has(t.text) && isVerbLemma(entry.greek)) outside.add(`${t.text} (${entry.greek}, не из уроков)`);
     }
   }
   if (outside.size) err(`глаголы не из пройденного: ${[...outside].join(', ')}`);

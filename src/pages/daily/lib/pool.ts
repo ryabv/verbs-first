@@ -3,7 +3,7 @@ import { SCENE_LESSONS } from '@/entities/lesson';
 import { STORY_LEVELS, type StoryLevel } from '@/entities/story';
 import { analyzePhrase, lookupToken } from '@/features/card-add';
 import { buildPool, knownTenses, type DailyLexicon } from '@/features/daily';
-import { FIRST_LESSON, lessonState, useStudiedAlphabet, useStudiedLessons } from '@/features/lesson-progress';
+import { FIRST_LESSON, lessonState, useReadMaterial, useStudiedAlphabet, useStudiedLessons } from '@/features/lesson-progress';
 import { seededShuffle } from '@/shared/lib/random';
 
 /** Словарь сайта для сборки дня (features/daily получает его отсюда: фичи не импортируют друг друга). */
@@ -15,12 +15,15 @@ export const LEXICON: DailyLexicon = { analyze: analyzePhrase, lookup: lookupTok
  */
 export function useDailyPool() {
   const studied = useStudiedLessons();
+  const read = useReadMaterial();
   const alphabet = useStudiedAlphabet();
   return useMemo(() => {
-    const pool = buildPool({ material: studied, tenses: knownTenses(studied, LEXICON.analyze), first: FIRST_LESSON, alphabet, lexicon: LEXICON });
+    // Прочитанные сказки и тексты — тоже материал дня (решение владельца, 2026-12-18): прочитал — тренируй.
+    const material = [...studied, ...read];
+    const pool = buildPool({ material, tenses: knownTenses(material, LEXICON.analyze), first: FIRST_LESSON, alphabet, lexicon: LEXICON });
     // Урок «сейчас» — последний начатый; начат только алфавит — алфавит (урок 0).
     return { current: studied.at(-1)?.lesson ?? (alphabet.length > 0 ? 0 : undefined), pool };
-  }, [studied, alphabet]);
+  }, [studied, read, alphabet]);
 }
 
 /**

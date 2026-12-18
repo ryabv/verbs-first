@@ -3,6 +3,7 @@ export { PERSONS, TENSES, SENTENCE_FORMS } from './model/types';
 export { GREEK_PRONOUNS, RUSSIAN_PRONOUNS, TENSE_LABELS, FORM_LABELS } from './model/labels';
 export { buildGreek, buildRussian } from './lib/buildPhrase';
 export { allVerbs, getVerb, getVerbs } from './lib/getVerbs';
+export { verbFormSense } from './lib/formSense';
 export { createAnalyzer, type Analyzer, type TextToken, type VerbMatch } from './lib/analyze';
 export { fitsGrammar, knownGrammar, type KnownGrammar } from './lib/known';
 export { VerbTable } from './ui/VerbTable';
