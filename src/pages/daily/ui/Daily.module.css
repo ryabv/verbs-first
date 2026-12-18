@@ -160,6 +160,8 @@
 .note { margin: 8px 0 0; font-size: 0.9rem; color: var(--text-muted); }
 .nav { display: flex; align-items: center; gap: 16px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--border); }
 .nav > :last-child { margin-left: auto; }
+/* «Назад» — слева; одна (у карточки свои кнопки) — тоже слева. */
+.nav > .back { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto 0 0; }
 .linkBtn { font: inherit; font-size: 0.85rem; white-space: nowrap; background: none; border: none; padding: 0; color: var(--text-subtle); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .linkBtn:hover { color: var(--brand); }
 /* Оглавление дня: части по порядку, кружок с номером (пройденная — галочка), число заданий справа. */

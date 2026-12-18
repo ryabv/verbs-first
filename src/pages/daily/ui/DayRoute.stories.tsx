@@ -22,6 +22,18 @@ export const Задания: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: /Начать/ }));
   },
 };
+/** «Назад»: прошлое задание — таким, каким его решили (здесь — с показанным ответом). */
+export const Назад: Story = {
+  name: 'Сегодня: шаг назад к решённому',
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /Начать/ }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Показать ответ' }));
+    await userEvent.click(await canvas.findByRole('button', { name: /Дальше/ }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Показать ответ' }));
+    await userEvent.click(await canvas.findByRole('button', { name: /Дальше/ }));
+    await userEvent.click(await canvas.findByRole('button', { name: /Назад/ }));
+  },
+};
 /** Итог дня и праздник находки: каждое задание — «Показать ответ» и «Дальше» (день закрыт, но не «чисто»). */
 export const ПройденСПодсказками: Story = {
   name: 'День пройден с подсказками',

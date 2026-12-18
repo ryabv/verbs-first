@@ -133,65 +133,69 @@ function Day({ date, day, tasks, top }: { date: string; day: DailyDayRecord; tas
     return left.length > 0 ? left : tasks;
   });
   const [index, setIndex] = useState(0);
+  // Дальше всего, куда дошли в этом круге: задания до него остаются на странице (скрытыми) — «Назад» показывает
+  // прошлое задание ровно таким, каким его решили.
+  const [furthest, setFurthest] = useState(0);
+  // Новый круг («Пройти ещё раз») — новые ключи, задания собираются заново.
+  const [round, setRound] = useState(0);
   // Сначала — оглавление дня; «Начать» / «Продолжить» ведёт к заданиям.
   const [started, setStarted] = useState(false);
-  const [solved, setSolved] = useState(false);
+  // Задания с ответом в этом круге (решено, показан ответ, карточка отвечена).
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set());
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
   // День был закрыт ещё до этого захода — черепок за него уже найден раньше.
   const [closedBefore] = useState(() => isClosed(dayState(day)));
-  // День закрыли в этот заход — праздник с найденным черепком; «Закрыть» уводит на стол реставратора.
   const item = queue[index];
-  const level = (item && levels.get(item.key)) ?? 'light';
 
   const { cards } = useCards();
   const sentences = useWordSentences();
-  const log = (result: 'right' | 'revealed' | 'skipped') =>
-    item && logAttempt({ source: 'daily', item: item.key, kind: isCard(item) ? 'card' : item.task.kind, level, result });
-  const solve = () => {
-    if (!item) return;
-    setSolved(true);
-    log('right');
-    markDailyTask(date, item.key, 'solved');
+  const levelOf = (t: DayItem) => levels.get(t.key) ?? 'light';
+  const log = (t: DayItem, result: 'right' | 'revealed' | 'skipped') =>
+    logAttempt({ source: 'daily', item: t.key, kind: isCard(t) ? 'card' : t.task.kind, level: levelOf(t), result });
+  const answer = (t: DayItem) => setAnswered((a) => new Set(a).add(t.key));
+  const solve = (t: DayItem) => {
+    answer(t);
+    log(t, 'right');
+    markDailyTask(date, t.key, 'solved');
   };
-  const reveal = () => {
-    if (!item) return;
-    setSolved(true);
-    log('revealed');
-    markDailyTask(date, item.key, 'revealed');
-    setRevealed((r) => new Set(r).add(item.key));
+  const reveal = (t: DayItem) => {
+    answer(t);
+    log(t, 'revealed');
+    markDailyTask(date, t.key, 'revealed');
+    setRevealed((r) => new Set(r).add(t.key));
     // Показали ответ — слова задания сами идут в карточки (docs/product/home.md).
     ensureDeck(DAILY_DECK);
-    addCards(DAILY_DECK.id, wordsOf(item));
+    addCards(DAILY_DECK.id, wordsOf(t));
   };
   const next = () => {
-    setSolved(false);
-    setIndex((i) => i + 1);
+    setIndex(index + 1);
+    setFurthest(Math.max(furthest, index + 1));
   };
+  const back = () => setIndex(Math.max(0, index - 1));
   // Карточка: ответ двигает её расписание — один раз (повторный круг по закрытому дню расписание не трогает).
-  const fresh = item !== undefined && !isDone(item);
-  const meet = (sentencesShown: string[]) => {
-    if (!item || !isCard(item) || !item.card) return;
-    if (fresh) meetCard(item.card.id, sentencesShown);
-    solve();
+  const meet = (t: DayItem, sentencesShown: string[]) => {
+    if (!isCard(t) || !t.card) return;
+    if (!isDone(t)) meetCard(t.card.id, sentencesShown);
+    solve(t);
   };
-  const answerCard = (correct: boolean, sentence?: string) => {
-    if (!item || !isCard(item) || !item.card) return;
-    if (fresh) recordAnswer(item.card.id, correct, sentence);
-    if (correct) solve();
+  const answerCard = (t: DayItem, correct: boolean, sentence?: string) => {
+    if (!isCard(t) || !t.card) return;
+    if (!isDone(t)) recordAnswer(t.card.id, correct, sentence);
+    if (correct) solve(t);
     else {
       // Ошибка в карточке — ответ показан сам: день закроется, но не «чисто».
-      setSolved(true);
-      log('revealed');
-      markDailyTask(date, item.key, 'revealed');
+      answer(t);
+      log(t, 'revealed');
+      markDailyTask(date, t.key, 'revealed');
     }
   };
-  const live = item && isCard(item) ? (cards.find((c) => c.id === item.card?.id) ?? item.card) : undefined;
   const again = () => {
     setQueue(tasks.filter((t) => !isDone(t)));
     setIndex(0);
-    setSolved(false);
+    setFurthest(0);
+    setRound((r) => r + 1);
+    setAnswered(new Set());
   };
-
 
   const doneCount = tasks.filter(isDone).length;
   return (
@@ -212,74 +216,86 @@ function Day({ date, day, tasks, top }: { date: string; day: DailyDayRecord; tas
       {!started && item ? (
         <Overview tasks={tasks} isDone={isDone} onStart={() => setStarted(true)} />
       ) : item ? (
-        <section className={styles.task}>
-          <div className={styles.taskHead}>
-            <h2 className={styles.taskTitle}>
-              {partOf(item).title} · {placeInPart(tasks, item)}
-              <span className={styles.source}>{item.source}</span>
-            </h2>
-            {!solved && !isCard(item) && (
-              <button type="button" className={styles.linkBtn} onClick={reveal}>
-                Показать ответ
-              </button>
-            )}
-          </div>
-          {isCard(item) ? (
-            live ? (
-              <CardQuestion
-                key={item.key}
-                card={live}
-                stage={item.intro ? 'intro' : undefined}
-                sentences={sentences}
-                allCards={cards}
-                onMeet={meet}
-                onAnswer={answerCard}
-                onNext={next}
-                bare
-              />
-            ) : (
-              <p className={styles.note}>Это слово убрали из карточек.</p>
-            )
-          ) : (
-            <PracticeTask
-              key={item.key}
-              sentences={item.sentences}
-              task={item.task}
-              level={level}
-              solved={solved}
-              onSolved={solve}
-              withTranslation={item.withTranslation}
-            />
-          )}
-          {revealed.has(item.key) && <p className={styles.note}>Ответ показан: день закроется, но не «чисто».</p>}
-          <div className={isCard(item) && live ? styles.hidden : styles.nav}>
-            {solved ? (
-              <Button onClick={next}>
-                Дальше <Arrow />
-              </Button>
-            ) : isCard(item) ? (
-              <Button
-                onClick={() => {
-                  solve();
-                  next();
-                }}
-              >
-                Дальше <Arrow />
-              </Button>
-            ) : (
-              <button
-                type="button"
-                className={styles.linkBtn}
-                onClick={() => {
-                  log('skipped');
-                  next();
-                }}
-              >
-                Пропустить
-              </button>
-            )}
-          </div>
-        </section>
+        queue.slice(0, furthest + 1).map((t, i) => {
+          const solved = answered.has(t.key);
+          const live = isCard(t) ? (cards.find((c) => c.id === t.card?.id) ?? t.card) : undefined;
+          const ownButtons = isCard(t) && live;
+          return (
+            <section key={`${round}:${t.key}`} className={i === index ? styles.task : styles.hidden}>
+              <div className={styles.taskHead}>
+                <h2 className={styles.taskTitle}>
+                  {partOf(t).title} · {placeInPart(tasks, t)}
+                  <span className={styles.source}>{t.source}</span>
+                </h2>
+                {!solved && !isCard(t) && (
+                  <button type="button" className={styles.linkBtn} onClick={() => reveal(t)}>
+                    Показать ответ
+                  </button>
+                )}
+              </div>
+              {isCard(t) ? (
+                live ? (
+                  <CardQuestion
+                    card={live}
+                    stage={t.intro ? 'intro' : undefined}
+                    sentences={sentences}
+                    allCards={cards}
+                    onMeet={(shown) => meet(t, shown)}
+                    onAnswer={(correct, sentence) => answerCard(t, correct, sentence)}
+                    onNext={next}
+                    bare
+                  />
+                ) : (
+                  <p className={styles.note}>Это слово убрали из карточек.</p>
+                )
+              ) : (
+                <PracticeTask
+                  sentences={t.sentences}
+                  task={t.task}
+                  level={levelOf(t)}
+                  solved={solved}
+                  onSolved={() => solve(t)}
+                  withTranslation={t.withTranslation}
+                />
+              )}
+              {revealed.has(t.key) && <p className={styles.note}>Ответ показан: день закроется, но не «чисто».</p>}
+              {(i > 0 || !ownButtons) && (
+                <div className={styles.nav}>
+                  {i > 0 && (
+                    <button type="button" className={`${styles.linkBtn} ${styles.back}`} onClick={back}>
+                      <Arrow direction="left" /> Назад
+                    </button>
+                  )}
+                  {ownButtons ? null : solved ? (
+                    <Button onClick={next}>
+                      Дальше <Arrow />
+                    </Button>
+                  ) : isCard(t) ? (
+                    <Button
+                      onClick={() => {
+                        solve(t);
+                        next();
+                      }}
+                    >
+                      Дальше <Arrow />
+                    </Button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.linkBtn}
+                      onClick={() => {
+                        log(t, 'skipped');
+                        next();
+                      }}
+                    >
+                      Пропустить
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+          );
+        })
       ) : (
         <Finish date={date} day={day} tasks={tasks} onAgain={again} fresh={!closedBefore} />
       )}

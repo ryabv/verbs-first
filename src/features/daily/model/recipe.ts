@@ -84,7 +84,8 @@ function decoys<T>(pool: readonly T[], right: T, n: number, seed: string, same: 
 
 const plain = (s: string) => stripAccents(s.toLowerCase()).replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 /** Первое значение перевода: «дом; στο σπίτι — дома» → «дом». */
-const firstSense = (ru: string) => ru.split(/[;(]/)[0]!.trim();
+// Пояснение в скобках после слова отрезаем («евро (не меняется…)» → «евро»), местоимение в начале — нет: «(я) есть».
+const firstSense = (ru: string) => ru.split(';')[0]!.replace(/\s+\(.*$/, '').trim();
 const isName = (ru: string) => /^[А-ЯЁ]/.test(ru);
 const capitalize = (form: string, like: string) => (like[0] === like[0]!.toUpperCase() ? form[0]!.toUpperCase() + form.slice(1) : form);
 const firstForm = (forms: string) => forms.split('/')[0]!.trim();
