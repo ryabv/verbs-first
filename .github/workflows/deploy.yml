@@ -1,4 +1,7 @@
-name: Deploy to GitHub Pages
+name: Deploy migration page to GitHub Pages
+
+# Verbs First теперь — Ela mou, https://elamou.com. Здесь только страница переезда: переносит прогресс браузера
+# со старого адреса ryabv.github.io/verbs-first на elamou.com. Сборки нет — папка site/ как есть.
 
 on:
   push:
@@ -15,33 +18,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      # Сайт живёт по адресу https://<user>.github.io/<repo>/
-      - run: pnpm build
-        env:
-          NODE_ENV: production
-          BASE_URL: /${{ github.event.repository.name }}/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
