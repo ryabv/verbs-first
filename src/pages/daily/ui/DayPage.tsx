@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { isServiceWord } from '@/entities/dictionary';
-import { markStoryStep, practiceKey, type StoryLevel } from '@/entities/story';
+import type { StoryLevel } from '@/entities/story';
 import { addCards, ensureDeck, meetCard, planToday, recordAnswer, useCards, type Card, type DeckRef } from '@/entities/card';
 import { preloadShard, ShardThumb, vesselOfMonth } from '@/entities/vessel';
 import { analyzePhrase, lookupToken } from '@/features/card-add';
@@ -39,7 +39,7 @@ import { ProgressBar } from '@/shared/ui/progress-bar';
 import { PracticeTask } from '@/widgets/practice-task';
 import { useWordSentences } from '@/widgets/word-sentences';
 import { FoundShard } from './FoundShard';
-import { dayLevels, useDailyLevel, useDailyPool, useUnpracticed } from '../lib/pool';
+import { dayLevels, useDailyLevel, useDailyPool } from '../lib/pool';
 import styles from './Daily.module.css';
 
 /** Слова из ошибок дня — в свой набор карточек. */
@@ -88,22 +88,23 @@ export function DayRoute() {
 
 function DayPage({ date }: { date: string }) {
   const level = useDailyLevel();
-  const { read, pool } = useDailyPool();
-  const unpracticed = useUnpracticed(level);
+  const { current, pool } = useDailyPool();
   const days = useDailyDays();
   const day = days.find((d) => d.id === date);
   const { cards } = useCards();
 
   // Набор дня собирается один раз — при первом открытии — и дальше хранится (таблица daily_days).
+  // Незакрытый день из прежних глав (их заданий больше нет) — собирается заново из уроков.
+  const stale = day !== undefined && !isClosed(dayState(day)) && day.tasks.some((k) => !parseCardKey(k) && !pool.has(k));
   useEffect(() => {
-    if (day) return;
+    if (day && !stale) return;
     const week = new Set(weekOf(date).filter((d) => d !== date));
     const usedThisWeek = new Set(days.filter((d) => week.has(d.id)).flatMap((d) => d.tasks));
     // Часть «Слова» — из карточек: что пора повторить и пара новых (docs/product/cards.md).
     const plan = planToday(cards);
     const own = { due: plan.due.map((c) => c.id), fresh: plan.fresh.map((c) => c.id) };
-    openDay(date, buildDay({ date, pool, current: read.at(-1)?.id, unpracticed, mistakes: recentMistakes(date), usedThisWeek, cards: own }));
-  }, [date, day, days, pool, read, unpracticed, cards]);
+    openDay(date, buildDay({ date, pool, current, mistakes: recentMistakes(date), usedThisWeek, cards: own }));
+  }, [date, day, stale, days, pool, current, cards]);
 
   const tasks = (day?.tasks ?? []).flatMap((k): DayItem[] => {
     const c = parseCardKey(k);
@@ -151,8 +152,6 @@ function Day({ date, day, tasks, top }: { date: string; day: DailyDayRecord; tas
     setSolved(true);
     log('right');
     markDailyTask(date, item.key, 'solved');
-    // Задание закрепления главы засчитывается и в главе: незакреплённое закрепляется и через ежедневные.
-    if (!isCard(item) && item.group === 'practice') markStoryStep(item.chapter, practiceKey(item.task), level);
   };
   const reveal = () => {
     if (!item) return;

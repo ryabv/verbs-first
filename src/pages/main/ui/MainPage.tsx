@@ -239,10 +239,9 @@ function dayMinutes(day: DailyDayRecord | undefined): number {
 /** Группа задания по ключу (`v:` — слова, `…:listen` — на слух и т. п.): для оценки времени. */
 function groupOfKey(key: string) {
   if (key.startsWith('v:')) return 'word' as const;
-  if (key.startsWith('a:') || key.endsWith(':listen')) return 'listen' as const;
+  if (key.startsWith('a') || key.endsWith(':listen')) return 'listen' as const;
   if (key.endsWith(':tr')) return 'translate' as const;
   if (key.endsWith(':form')) return 'form' as const;
-  if (key.startsWith('p:')) return 'practice' as const;
   return 'text' as const;
 }
 

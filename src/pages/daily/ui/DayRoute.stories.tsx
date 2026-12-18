@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { cards, chaptersDone, dailyMonth } from '@sb/fixtures';
+import { cards, lessonsDone, dailyMonth } from '@sb/fixtures';
 import { DayRoute } from './DayPage';
 import { FoundShard } from './FoundShard';
 
-const story = chaptersDone(2);
+const studied = lessonsDone(2);
 const day = (date: string) => ({ route: { path: '/today/:date', url: `/today/${date}` } });
 
 /** День ежедневных (/today/ДАТА): обзор, задания одно за другим, итог; «Найден черепок!». */
 const meta = {
   title: 'Экраны/Ежедневные/День',
   component: DayRoute,
-  parameters: { layout: 'fullscreen', shell: 'app', ...day('2026-11-24'), db: { story_progress: story } },
+  parameters: { layout: 'fullscreen', shell: 'app', ...day('2026-11-24'), db: { lesson_progress: studied } },
 } satisfies Meta<typeof DayRoute>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -41,7 +41,7 @@ export const ПройденСПодсказками: Story = {
 /** Часть «Слова» — из карточек: 3 слова пора повторить, остальные новые (знакомство и проверка). */
 const WITH_CARDS = {
   db: {
-    story_progress: story,
+    lesson_progress: studied,
     cards: cards(
       [
         ['το γράμμα', 'письмо'],
@@ -64,16 +64,16 @@ export const КарточкаВДне: Story = {
 };
 export const Прошлый: Story = { name: 'Прошлый день', parameters: day('2026-11-10') };
 export const Закрыт: Story = { name: 'День ещё не открыт', parameters: day('2026-11-30') };
-export const НетГлав: Story = { name: 'Нет пройденных глав', parameters: { db: { story_progress: [] } } };
+export const НетУроков: Story = { name: 'Новичок: ни одного пройденного шага', parameters: { db: { lesson_progress: [] } } };
 
 /** Праздник «Найден черепок!» — после последнего задания дня. */
 export const Черепок: Story = {
   name: 'Найден черепок',
-  parameters: { db: { story_progress: story, daily_days: dailyMonth('2026-11', 24) } },
+  parameters: { db: { lesson_progress: studied, daily_days: dailyMonth('2026-11', 24) } },
   render: () => <FoundShard date="2026-11-24" />,
 };
 export const ПоследнийЧерепок: Story = {
   name: 'Последний черепок месяца — «Собрать сосуд»',
-  parameters: { today: '2026-11-30', db: { story_progress: story, daily_days: dailyMonth('2026-11', 30, 0, '2026-11-30') } },
+  parameters: { today: '2026-11-30', db: { lesson_progress: studied, daily_days: dailyMonth('2026-11', 30, 0, '2026-11-30') } },
   render: () => <FoundShard date="2026-11-30" />,
 };

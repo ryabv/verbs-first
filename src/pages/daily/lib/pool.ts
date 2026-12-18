@@ -1,31 +1,39 @@
 import { useMemo } from 'react';
-import { chapterRank, chapterRead, levelRank, STORY_LEVELS, practiceKey, STORY_CHAPTERS, useStoryProgress, WEEK_MATERIAL, type StoryLevel } from '@/entities/story';
+import { SCENE_LESSONS } from '@/entities/lesson';
+import { STORY_LEVELS, type StoryLevel } from '@/entities/story';
 import { analyzePhrase, lookupToken } from '@/features/card-add';
-import { buildPool, studiedMaterial, type DailyLexicon } from '@/features/daily';
+import { buildPool, knownTenses, type DailyLexicon } from '@/features/daily';
+import { FIRST_LESSON, lessonState, useStudiedAlphabet, useStudiedLessons } from '@/features/lesson-progress';
 import { seededShuffle } from '@/shared/lib/random';
 
 /** Словарь сайта для сборки дня (features/daily получает его отсюда: фичи не импортируют друг друга). */
 export const LEXICON: DailyLexicon = { analyze: analyzePhrase, lookup: lookupToken };
 
-/** Задания, доступные ученику: по прочитанным шагам глав (новичку — слова главы 1). `read` — начатые главы. */
+/**
+ * Задания, доступные ученику: из пройденных шагов уроков и алфавита (новичку — слова урока 1). `current` — последний
+ * начатый урок (0 — алфавит): его материала в дне больше.
+ */
 export function useDailyPool() {
-  const progress = useStoryProgress();
+  const studied = useStudiedLessons();
+  const alphabet = useStudiedAlphabet();
   return useMemo(() => {
-    const studied = studiedMaterial(STORY_CHAPTERS, progress, WEEK_MATERIAL, LEXICON.analyze);
-    const pool = buildPool({ chapters: studied.chapters, read: studied.read, tenses: studied.tenses, week: studied.week, first: STORY_CHAPTERS[0], lexicon: LEXICON });
-    return { read: studied.chapters, pool };
-  }, [progress]);
+    const pool = buildPool({ material: studied, tenses: knownTenses(studied, LEXICON.analyze), first: FIRST_LESSON, alphabet, lexicon: LEXICON });
+    // Урок «сейчас» — последний начатый; начат только алфавит — алфавит (урок 0).
+    return { current: studied.at(-1)?.lesson ?? (alphabet.length > 0 ? 0 : undefined), pool };
+  }, [studied, alphabet]);
 }
 
 /**
- * Уровень ежедневных — из прогресса, без настройки (docs/product/daily.md): уровень медальона последней закреплённой
- * главы. Ничего не закреплено — лёгкий. Это потолок: задания дня — смесь уровней до него (`dayLevels`).
+ * Потолок уровня ежедневных — по пройденным урокам, без настройки (docs/product/daily.md): ни одного урока
+ * целиком — лёгкий, один-два — средний, три и больше — сложный. Задания дня — смесь уровней до него (`dayLevels`).
  */
 export function useDailyLevel(): StoryLevel {
-  const progress = useStoryProgress();
-  const last = STORY_CHAPTERS.findLast((c) => chapterRank(c, progress[c.id] ?? {}) >= 1);
-  const rank = last ? chapterRank(last, progress[last.id] ?? {}) : 1;
-  return STORY_LEVELS[rank - 1]!;
+  useStudiedLessons(); // подписка: прошли шаг — потолок пересчитается
+  const finished = SCENE_LESSONS.filter((_, i) => {
+    const st = lessonState(i + 1);
+    return st !== undefined && st.done === st.total;
+  }).length;
+  return STORY_LEVELS[finished >= 3 ? 2 : finished >= 1 ? 1 : 0]!;
 }
 
 /** Доли лёгких, средних и сложных заданий в дне по потолку (решение владельца): большая часть — лёгкие. */
@@ -46,13 +54,4 @@ export function dayLevels(date: string, keys: readonly string[], top: StoryLevel
   return new Map(
     seededShuffle(keys, `levels:${date}`).map((k, i): [string, StoryLevel] => [k, i < nHard ? 'hard' : i < nHard + nMedium ? 'medium' : 'light']),
   );
-}
-
-/** Задания закрепления прочитанных глав, ещё не сделанные на этом уровне: сначала глава «сейчас». */
-export function useUnpracticed(level: StoryLevel): string[] {
-  const progress = useStoryProgress();
-  const rank = levelRank(level);
-  return STORY_CHAPTERS.filter((c) => chapterRead(progress[c.id] ?? {}))
-    .toReversed()
-    .flatMap((c) => c.practice.filter((t) => (progress[c.id]?.[practiceKey(t)] ?? 0) < rank).map((t) => `p:${c.id}:${t.id}`));
 }

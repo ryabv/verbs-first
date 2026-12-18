@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { chaptersDone, dailyMonth, streak } from '@sb/fixtures';
+import { lessonsDone, dailyMonth, streak } from '@sb/fixtures';
 import { TodayPage } from './TodayPage';
 
-const story = chaptersDone(2);
+const studied = lessonsDone(2);
 const built = (month: string) => ({ id: `museum:${month}`, value: 'built' });
 
 /**
@@ -12,7 +12,7 @@ const built = (month: string) => ({ id: `museum:${month}`, value: 'built' });
 const meta = {
   title: 'Экраны/Ежедневные/Календарь',
   component: TodayPage,
-  parameters: { layout: 'fullscreen', shell: 'app', route: { path: '/today', url: '/today' }, db: { story_progress: story } },
+  parameters: { layout: 'fullscreen', shell: 'app', route: { path: '/today', url: '/today' }, db: { lesson_progress: studied } },
 } satisfies Meta<typeof TodayPage>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -20,11 +20,11 @@ type Story = StoryObj<typeof meta>;
 export const Начало: Story = { name: 'Первый день: ничего не закрыто' };
 export const Середина: Story = {
   name: 'Середина месяца: 15 черепков, серия 5',
-  parameters: { db: { story_progress: story, daily_days: dailyMonth('2026-11', 15, 3), activity_days: streak(5) } },
+  parameters: { db: { lesson_progress: studied, daily_days: dailyMonth('2026-11', 15, 3), activity_days: streak(5) } },
 };
 export const ВсеДни: Story = {
   name: 'Все открытые дни закрыты',
-  parameters: { db: { story_progress: story, daily_days: dailyMonth('2026-11', 24), activity_days: streak(24) } },
+  parameters: { db: { lesson_progress: studied, daily_days: dailyMonth('2026-11', 24), activity_days: streak(24) } },
 };
 
 /** «Сегодня» — 10 января 2027: ноябрь собран, декабрь закрыт весь — можно собрать, январь идёт. */
@@ -32,7 +32,7 @@ const W = '2027-01-10';
 const winter = {
   today: W,
   db: {
-    story_progress: story,
+    lesson_progress: studied,
     daily_days: [...dailyMonth('2026-11', 30, 0, W), ...dailyMonth('2026-12', 31, 4, W), ...dailyMonth('2027-01', 6, 0, W)],
     settings: [built('2026-11')],
   },
@@ -51,10 +51,10 @@ export const МузейНедобран: Story = {
   parameters: {
     today: W,
     route: { path: '/today', url: '/today?month=2026-12' },
-    db: { story_progress: story, daily_days: [...dailyMonth('2026-11', 30, 0, W), ...dailyMonth('2026-12', 18, 0, W)], settings: [built('2026-11')] },
+    db: { lesson_progress: studied, daily_days: [...dailyMonth('2026-11', 30, 0, W), ...dailyMonth('2026-12', 18, 0, W)], settings: [built('2026-11')] },
   },
 };
 export const Телефон: Story = {
   globals: { viewport: { value: 'phone' } },
-  parameters: { db: { story_progress: story, daily_days: dailyMonth('2026-11', 15, 3), activity_days: streak(5) } },
+  parameters: { db: { lesson_progress: studied, daily_days: dailyMonth('2026-11', 15, 3), activity_days: streak(5) } },
 };

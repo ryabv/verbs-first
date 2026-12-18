@@ -1,12 +1,14 @@
+import type { QuizItem } from '@/entities/alphabet';
 import { isServiceWord } from '@/entities/dictionary';
-import type { PracticeTask, StoryChapter, StorySentence, WeekMaterial } from '@/entities/story';
+import type { LessonMaterial } from '@/entities/lesson';
+import type { PracticeTask, StorySentence } from '@/entities/story';
 import { RUSSIAN_PRONOUNS, TENSE_LABELS, type Person, type Tense, type TextToken } from '@/entities/verb';
 import { stripAccents } from '@/shared/lib/greek';
 import { seeded, seededShuffle } from '@/shared/lib/random';
 
 /**
  * Сборка дня по рецепту (docs/product/daily.md): день не пишется руками, а собирается из уже вычитанного —
- * заданий закрепления глав и материала недели. Типы заданий — те же, что в закреплении (PRACTICE_KINDS).
+ * пройденных шагов уроков (решение владельца, 2026-12-18; раньше — главы «Истории»). Типы заданий — из PRACTICE_KINDS.
  *
  * Ключ задания постоянный и сам определяет задание: варианты-ловушки выбираются по ключу, а не по дате,
  * поэтому набор дня хранится как список ключей (таблица daily_days).
@@ -18,14 +20,14 @@ export interface DailyLexicon {
   lookup(token: TextToken): { greek: string; russian: string; kind: 'verb' | 'word' } | undefined;
 }
 
-/** Группа задания — тема дня недели. */
-export type DailyGroup = 'practice' | 'form' | 'listen' | 'translate' | 'word' | 'text';
+/** Группа задания — часть дня. */
+export type DailyGroup = 'form' | 'listen' | 'translate' | 'word' | 'text';
 
 export interface DailyTask {
   key: string;
   group: DailyGroup;
-  /** Глава, к материалу которой задание (0 — до первой главы). */
-  chapter: number;
+  /** Урок, к материалу которого задание: 0 — алфавит (урок 0), −1 — слова урока 1 для новичка (пока ничего не пройдено). */
+  lesson: number;
   task: PracticeTask;
   /** Текст, на который ссылаются номера предложений задания. */
   sentences: readonly StorySentence[];
@@ -33,7 +35,7 @@ export interface DailyTask {
   withTranslation: boolean;
   /** Фраза задания — её слова идут в карточки, если ответ пришлось показать. */
   phrase: StorySentence;
-  /** Подпись источника: «Глава 3», «Глава 3 · В кофейне». */
+  /** Подпись источника: «Урок 1», «Урок 1 · Сценка в кафе». */
   source: string;
 }
 
@@ -51,11 +53,11 @@ export interface DailyPart {
   seconds: number;
 }
 export const DAY_PARTS: readonly DailyPart[] = [
-  { id: 'word', title: 'Слова', note: 'что значит слово', groups: ['word'], size: 6, seconds: 6 },
+  { id: 'word', title: 'Слова', note: 'что значит и как читается', groups: ['word'], size: 6, seconds: 6 },
   { id: 'listen', title: 'На слух', note: 'услышать и узнать', groups: ['listen'], size: 5, seconds: 10 },
   { id: 'form', title: 'Формы', note: 'глагол в нужной форме', groups: ['form'], size: 5, seconds: 15 },
   { id: 'translate', title: 'Перевод', note: 'собрать фразу из слов', groups: ['translate'], size: 4, seconds: 25 },
-  { id: 'chapter', title: 'Текст и глава', note: 'вопросы к текстам и закрепление глав', groups: ['text', 'practice'], size: 4, seconds: 20 },
+  { id: 'text', title: 'Сценки', note: 'вопросы к сценкам уроков', groups: ['text'], size: 4, seconds: 20 },
 ];
 /** Часть дня, к которой относится задание. */
 export const partOf = (t: Pick<DailyTask, 'group'>): DailyPart => DAY_PARTS.find((p) => p.groups.includes(t.group)) ?? DAY_PARTS[0]!;
@@ -87,65 +89,45 @@ const firstForm = (forms: string) => forms.split('/')[0]!.trim();
 // ---------- пул заданий ----------
 
 interface PoolInput {
-  /** Начатые главы, по порядку. */
-  chapters: readonly StoryChapter[];
-  /**
-   * Прочитанные предложения (номера с 1) по главам — задания берутся только из прочитанных кусков (studiedMaterial).
-   * Главы нет в списке — прочитана вся.
-   */
-  read?: ReadonlyMap<number, ReadonlySet<number>>;
+  /** Материал пройденных шагов уроков, по порядку (`lessonMaterial` с пройденными шагами). */
+  material: readonly LessonMaterial[];
   /** Знакомые времена: ловушки «формы» — только в них. Не задано — все. */
   tenses?: ReadonlySet<Tense>;
-  /** Материал недели — уже отобранный по пройденному. */
-  week: readonly WeekMaterial[];
-  /** Глава 1 — для новичка: её слова и «услышь слово», пока ни одна глава не прочитана. */
-  first?: StoryChapter;
+  /** Урок 1 целиком — для новичка: его слова и «услышь слово», пока не пройден ни один шаг. */
+  first?: LessonMaterial;
+  /** Пройденные задания алфавита (курс чтения): «Как читается?», «Что прозвучало?», «Какой звук?». */
+  alphabet?: readonly AlphabetDrill[];
   lexicon: DailyLexicon;
 }
 
-/** Все задания, которые можно дать ученику: ключ → задание. */
-export function buildPool({ chapters, read, tenses, week, first, lexicon }: PoolInput): Map<string, DailyTask> {
+/**
+ * Все задания, которые можно дать ученику: ключ → задание. Ключи уроков — с `u`: `v:u1:слово`, `w:u1:s:N:listen`,
+ * `w:u1:t:сценка:q:N` (у прежних глав были `v:1:…`, `w:1:…` — не пересекаются).
+ */
+/** Задание курса чтения с вариантами (шаг `choice` урока 0). */
+export interface AlphabetDrill {
+  id: string;
+  question: string;
+  items: readonly QuizItem[];
+  listen?: boolean;
+}
+
+export function buildPool({ material: lessons, tenses, first, alphabet = [], lexicon }: PoolInput): Map<string, DailyTask> {
   const pool = new Map<string, DailyTask>();
   const add = (t: DailyTask) => pool.set(t.key, t);
   const words = (text: string) => lexicon.analyze(text).filter((t) => t.isWord);
 
-  for (const c of chapters) {
-    const label = `Глава ${c.id}`;
-    const seen = read?.get(c.id);
-    const isRead = (from: number, to = from) => !seen || Array.from({ length: to - from + 1 }, (_, i) => from + i).every((n) => seen.has(n));
-    const whole = !seen || seen.size === c.sentences.length;
-    // 1. Задания закрепления главы — готовые и вычитанные; из прочитанных кусков (без привязки к куску — когда глава дочитана).
-    for (const task of c.practice) {
-      const available =
-        task.kind === 'gap'
-          ? isRead(task.sentence)
-          : task.kind === 'tap' || (task.kind === 'choose' && task.sentences)
-            ? isRead(...task.sentences!)
-            : whole;
-      if (!available) continue;
-      const phrase =
-        task.kind === 'gap'
-          ? (c.sentences[task.sentence - 1] ?? { greek: task.word, russian: task.meaning })
-          : task.kind === 'translate'
-            ? { greek: task.greek[0]!, russian: task.russian }
-            : task.kind === 'listen'
-              ? { greek: task.audio, russian: task.meanings[task.answer] ?? '' }
-              : task.kind === 'tap'
-                ? (c.sentences[task.sentences[0] - 1] ?? { greek: '', russian: '' })
-                : { greek: '', russian: '' };
-      add({ key: `p:${c.id}:${task.id}`, group: 'practice', chapter: c.id, task, sentences: c.sentences, withTranslation: false, phrase, source: label });
-    }
+  for (const material of lessons) {
+    const id = `u${material.lesson}`;
+    const label = material.label;
+    const lesson = material.lesson;
+    // 1. Слова урока: «что значит» — из пройденных фраз.
+    addWords(pool, id, lesson, material.sentences, label, lexicon);
 
-    // 2. Слова главы: «что значит» — из прочитанного.
-    addWords(pool, seen ? { ...c, sentences: c.sentences.filter((_, i) => seen.has(i + 1)) } : c, label, lexicon);
-
-    const material = week.find((w) => w.chapter === c.id);
-    if (!material) continue;
-
-    // 3. Предложения недели: на слух, перевод, формы.
+    // 2. Фразы: на слух, перевод, формы.
     const list = material.sentences;
     list.forEach((s, i) => {
-      const base = `w:${c.id}:s:${i}`;
+      const base = `w:${id}:s:${i}`;
       const others = list.filter((_, j) => j !== i);
       const tokens = words(s.greek);
 
@@ -156,7 +138,7 @@ export function buildPool({ chapters, read, tenses, week, first, lexicon }: Pool
         add({
           key: `${base}:listen`,
           group: 'listen',
-          chapter: c.id,
+          lesson,
           task: { id: `${base}:listen`, kind: 'listen', audio: s.greek, options: options.map((o) => o.greek), meanings: options.map((o) => o.russian), answer: 0 },
           sentences: [s],
           withTranslation: false,
@@ -180,7 +162,7 @@ export function buildPool({ chapters, read, tenses, week, first, lexicon }: Pool
         add({
           key: `${base}:tr`,
           group: 'translate',
-          chapter: c.id,
+          lesson,
           task: {
             id: `${base}:tr`,
             kind: 'translate',
@@ -214,7 +196,7 @@ export function buildPool({ chapters, read, tenses, week, first, lexicon }: Pool
           add({
             key: `${base}:form`,
             group: 'form',
-            chapter: c.id,
+            lesson,
             task: {
               id: `${base}:form`,
               kind: 'gap',
@@ -233,14 +215,14 @@ export function buildPool({ chapters, read, tenses, week, first, lexicon }: Pool
       }
     });
 
-    // 4. Тексты недели: вопросы на понимание, текст перед глазами.
+    // 3. Сценки: вопросы на понимание, текст перед глазами.
     for (const text of material.texts) {
       text.questions.forEach((q, k) => {
-        const key = `w:${c.id}:t:${text.id}:q:${k}`;
+        const key = `w:${id}:t:${text.id}:q:${k}`;
         add({
           key,
           group: 'text',
-          chapter: c.id,
+          lesson,
           task: { id: key, kind: 'choose', prompt: q.prompt, options: q.options, answer: q.answer, sentences: [1, text.sentences.length] },
           sentences: text.sentences,
           withTranslation: false,
@@ -251,13 +233,13 @@ export function buildPool({ chapters, read, tenses, week, first, lexicon }: Pool
     }
   }
 
-  // Новичок: слова главы 1 — услышать и узнать написание, значение. В пуле всегда: дни новичка хранятся ключами,
-  // и после первой главы они должны открываться так же; в новые дни их не берём (buildDay).
+  // Новичок: слова урока 1 — услышать и узнать написание, значение. В пуле всегда: дни новичка хранятся ключами,
+  // и после первых шагов они должны открываться так же; в новые дни их не берём (buildDay).
   if (first) {
-    // Слова главы 1 для новичка: те, что ещё не пришли из прочитанного, — с главой 0 (только в днях новичка).
+    // Слова урока 1 для новичка: те, что ещё не пришли из пройденного, — с уроком 0 (только в днях новичка).
     const novice = new Map<string, DailyTask>();
-    addWords(novice, first, 'Слова главы 1', lexicon);
-    for (const [k, t] of novice) if (!pool.has(k)) pool.set(k, Object.assign(t, { chapter: 0 }));
+    addWords(novice, `u${first.lesson}`, -1, first.sentences, 'Слова урока 1', lexicon);
+    for (const [k, t] of novice) if (!pool.has(k)) pool.set(k, t);
     const forms = [
       ...new Map(
         first.sentences
@@ -270,14 +252,14 @@ export function buildPool({ chapters, read, tenses, week, first, lexicon }: Pool
     for (const t of forms) {
       const entry = lexicon.lookup(t);
       if (!entry || isServiceWord(entry)) continue;
-      const key = `a:${plain(t.text)}`;
+      const key = `au:${plain(t.text)}`;
       const wrong = decoys(forms, t, 2, key, (a, b) => plain(a.text) === plain(b.text));
       if (wrong.length < 2) continue;
       const options = [t, ...wrong];
       add({
         key,
         group: 'listen',
-        chapter: 0,
+        lesson: -1,
         task: {
           id: key,
           kind: 'listen',
@@ -289,17 +271,50 @@ export function buildPool({ chapters, read, tenses, week, first, lexicon }: Pool
         sentences: [],
         withTranslation: false,
         phrase: { greek: entry.greek, russian: entry.russian },
-        source: 'Слова главы 1',
+        source: 'Слова урока 1',
       });
     }
   }
+  addAlphabet(pool, alphabet);
   return pool;
 }
 
-/** «Что значит X?» — по словарным формам слов главы. */
-function addWords(pool: Map<string, DailyTask>, c: StoryChapter, label: string, lexicon: DailyLexicon) {
+/**
+ * Алфавит (урок 0): задания пройденных шагов курса чтения с их же вариантами (ошибки чтения, похожие на слух).
+ * «Что прозвучало?» — на слух (у неверных вариантов нет смысла — на среднем уровне те же написания); остальное —
+ * в часть «Слова». Ключ `r:шаг:N`.
+ */
+function addAlphabet(pool: Map<string, DailyTask>, drills: readonly AlphabetDrill[]) {
+  for (const d of drills) {
+    d.items.forEach((item, i) => {
+      const key = `r:${d.id}:${i}`;
+      const others = d.items.filter((x) => x.answer !== item.answer).map((x) => x.answer);
+      const wrong = item.distractors?.length ? item.distractors.slice(0, 3) : decoys(others, item.answer, 3, key, (a, b) => a === b);
+      if (wrong.length < 2) return;
+      const options = [item.answer, ...wrong];
+      const reading = d.question === 'Как читается?';
+      const task: PracticeTask = d.listen
+        ? { id: key, kind: 'listen', audio: item.speak ?? item.prompt, options, meanings: options, answer: 0 }
+        : { id: key, kind: 'choose', prompt: reading ? `Как читается «${item.prompt}»?` : d.question === 'Какой звук?' ? `Какой звук у «${item.prompt}»?` : item.prompt, options, answer: 0 };
+      pool.set(key, {
+        key,
+        group: d.listen ? 'listen' : 'word',
+        lesson: 0,
+        task,
+        sentences: [],
+        withTranslation: false,
+        // В карточки при подсказке — только слово «Как читается» (у букв и звуков слова нет).
+        phrase: reading && item.note ? { greek: item.prompt, russian: item.note } : { greek: '', russian: '' },
+        source: 'Алфавит',
+      });
+    });
+  }
+}
+
+/** «Что значит X?» — по словарным формам слов из фраз урока. */
+function addWords(pool: Map<string, DailyTask>, id: string, lesson: number, sentences: readonly StorySentence[], label: string, lexicon: DailyLexicon) {
   const entries = new Map<string, { greek: string; russian: string }>();
-  for (const s of c.sentences) {
+  for (const s of sentences) {
     for (const t of lexicon.analyze(s.greek)) {
       if (!t.isWord) continue;
       const e = lexicon.lookup(t);
@@ -309,14 +324,14 @@ function addWords(pool: Map<string, DailyTask>, c: StoryChapter, label: string, 
   }
   const list = [...entries.values()];
   for (const e of list) {
-    const key = `v:${c.id}:${e.greek}`;
+    const key = `v:${id}:${e.greek}`;
     const wrong = decoys(list, e, 2, key, (a, b) => a.russian === b.russian);
     if (wrong.length < 2) continue;
     const options = [e, ...wrong].map((x) => x.russian);
     pool.set(key, {
       key,
       group: 'word',
-      chapter: c.id,
+      lesson,
       task: { id: key, kind: 'choose', prompt: `Что значит «${e.greek}»?`, options, answer: 0 },
       sentences: [],
       withTranslation: false,
@@ -331,10 +346,8 @@ function addWords(pool: Map<string, DailyTask>, c: StoryChapter, label: string, 
 export interface DayInput {
   date: string;
   pool: ReadonlyMap<string, DailyTask>;
-  /** Глава, которую ученик читает сейчас (последняя прочитанная): её материала в дне больше. */
+  /** Урок, который ученик проходит сейчас (последний начатый): его материала в дне больше. */
   current?: number;
-  /** Задания закрепления прочитанных глав, ещё не сделанные на текущем уровне (`p:…`), — идут первыми. */
-  unpracticed: readonly string[];
   /** Ошибки последней недели (ключи): до двух в день. */
   mistakes: readonly string[];
   /** Задания других дней этой недели: без повторов, где хватает материала. */
@@ -366,9 +379,9 @@ function cardKeys(cards: NonNullable<DayInput['cards']>, size: number): string[]
  * Собрать день: ключи заданий по частям (DAY_PARTS). Одна дата и тот же прогресс — тот же набор.
  * Каждая часть набирается до своего размера; не хватило материала в одной — добирают другие, чтобы день не худел.
  */
-export function buildDay({ date, pool, current, unpracticed, mistakes, usedThisWeek, cards }: DayInput): string[] {
+export function buildDay({ date, pool, current, mistakes, usedThisWeek, cards }: DayInput): string[] {
   const picked = new Map<string, string[]>(DAY_PARTS.map((p) => [p.id, []]));
-  // Часть «Слова» — сначала карточки ученика (интервальные повторения); не хватило — слова глав.
+  // Часть «Слова» — сначала карточки ученика (интервальные повторения); не хватило — слова уроков.
   if (cards) picked.get('word')!.push(...cardKeys(cards, DAY_PARTS.find((p) => p.id === 'word')!.size));
   const has = (k: string) => [...picked.values()].some((ks) => ks.includes(k));
   const total = () => [...picked.values()].reduce((n, ks) => n + ks.length, 0);
@@ -382,19 +395,19 @@ export function buildDay({ date, pool, current, unpracticed, mistakes, usedThisW
     keys.push(k);
     return true;
   };
-  // Задания новичка (глава 0) — только пока не начата ни одна глава.
-  const all = [...pool.values()].filter((t) => current === undefined || t.chapter !== 0);
-  /** Свежие — сначала, повторы недели — в запас; глава «сейчас» — вдвое чаще прошлых. */
+  // Слова урока 1 для новичка (−1) — только пока ничего не пройдено (ни урок, ни алфавит).
+  const all = [...pool.values()].filter((t) => current === undefined || t.lesson !== -1);
+  /** Свежие — сначала, повторы недели — в запас; урок «сейчас» — вдвое чаще прошлых. */
   const ordered = (tasks: readonly DailyTask[], seed: string) => {
     const fresh = tasks.filter((t) => !usedThisWeek.has(t.key));
     const used = tasks.filter((t) => usedThisWeek.has(t.key));
     const weave = (xs: readonly DailyTask[]) => {
       const now = shuffled(
-        xs.filter((t) => t.chapter === current),
+        xs.filter((t) => t.lesson === current),
         `${seed}:now`,
       );
       const past = shuffled(
-        xs.filter((t) => t.chapter !== current),
+        xs.filter((t) => t.lesson !== current),
         `${seed}:past`,
       );
       const out: DailyTask[] = [];
@@ -406,8 +419,7 @@ export function buildDay({ date, pool, current, unpracticed, mistakes, usedThisW
     return [...weave(fresh), ...weave(used)].map((t) => t.key);
   };
 
-  // Сначала незакреплённое (в части «Текст и глава») и ошибки недели — в свои части.
-  unpracticed.slice(0, 3).forEach((k) => take(k));
+  // Сначала ошибки недели — в свои части.
   shuffled(mistakes, `${date}:mistakes`)
     .slice(0, 3)
     .forEach((k) => take(k));
@@ -416,7 +428,7 @@ export function buildDay({ date, pool, current, unpracticed, mistakes, usedThisW
     DAY_PARTS.map((p) => [
       p.id,
       ordered(
-        all.filter((t) => p.groups.includes(t.group) && t.group !== 'practice'),
+        all.filter((t) => p.groups.includes(t.group)),
         `${date}:mix:${p.id}`,
       ),
     ]),

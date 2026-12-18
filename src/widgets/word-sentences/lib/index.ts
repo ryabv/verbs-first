@@ -1,5 +1,6 @@
 import { isServiceWord } from '@/entities/dictionary';
-import type { StoryChapter, StorySentence, WeekMaterial } from '@/entities/story';
+import type { LessonMaterial } from '@/entities/lesson';
+import type { StorySentence } from '@/entities/story';
 import type { TextToken } from '@/entities/verb';
 import type { SentenceSource, WordSentence } from '@/features/card-training';
 import { stripAccents } from '@/shared/lib/greek';
@@ -37,11 +38,11 @@ const nounish = (k: Kind) => k === 'ο' || k === 'η' || k === 'το';
 const capitalize = (form: string, like: string) => (like[0] !== like[0]!.toLowerCase() ? form[0]!.toUpperCase() + form.slice(1) : form.toLowerCase());
 
 /**
- * Указатель «слово → фразы» по тексту глав и материалу недели (тексты и предложения): всё уже вычитано.
+ * Указатель «слово → фразы» по пройденному в уроках (фразы и сценки): всё уже вычитано.
  * Ловушки для пропуска — формы других слов той же части речи: глагол — в том же времени и лице,
  * остальное — с тем же окончанием (тогда ответ не подсказывает грамматика, только смысл).
  */
-export function buildSentenceIndex(chapters: readonly StoryChapter[], week: readonly WeekMaterial[], lexicon: SentenceLexicon): SentenceSource {
+export function buildSentenceIndex(material: readonly LessonMaterial[], lexicon: SentenceLexicon): SentenceSource {
   const byLemma = new Map<string, Occurrence[]>();
   const forms: FormInfo[] = [];
   const seenSentence = new Set<string>();
@@ -62,12 +63,9 @@ export function buildSentenceIndex(chapters: readonly StoryChapter[], week: read
       }
     });
   };
-  const ids = new Set(chapters.map((c) => c.id));
-  for (const c of chapters) c.sentences.forEach((s) => add(s, `Глава ${c.id}`));
-  for (const w of week) {
-    if (!ids.has(w.chapter)) continue;
-    w.sentences.forEach((s) => add(s, `Глава ${w.chapter}`));
-    w.texts.forEach((t) => t.sentences.forEach((s) => add(s, `Глава ${w.chapter} · ${t.title}`)));
+  for (const m of material) {
+    m.sentences.forEach((s) => add(s, m.label));
+    m.texts.forEach((t) => t.sentences.forEach((s) => add(s, `${m.label} · ${t.title}`)));
   }
 
   const decoysFor = (o: Occurrence, lemma: string): string[] => {

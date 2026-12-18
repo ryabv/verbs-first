@@ -4,7 +4,7 @@
  */
 import { STORY_CHAPTERS } from '@/entities/story/data/chapters';
 import { practiceKey, STORY_END } from '@/entities/story/model/progress';
-import { WEEK_MATERIAL } from '@/entities/story';
+import { lessonMaterial, SCENE_LESSONS } from '@/entities/lesson';
 import { analyzePhrase, lookupToken } from '@/features/card-add';
 import { daysOfMonth } from '@/features/daily/model/calendar';
 import { buildSentenceIndex } from '@/widgets/word-sentences';
@@ -112,5 +112,13 @@ export const SAMPLE_WORDS: [string, string][] = [
   ['γράφω', 'писать'],
 ];
 
-/** Фразы для карточек — из всех глав (в приложении — только из открытых ученику). */
-export const sampleSentences = () => buildSentenceIndex(STORY_CHAPTERS, WEEK_MATERIAL, { analyze: analyzePhrase, lookup: lookupToken });
+/** Фразы для карточек — из всех уроков (в приложении — только из пройденных шагов). */
+export const sampleSentences = () =>
+  buildSentenceIndex(
+    SCENE_LESSONS.map((c, i) => lessonMaterial(i + 1, c)),
+    { analyze: analyzePhrase, lookup: lookupToken },
+  );
+
+/** Уроки-сценки 1…n пройдены целиком (таблица `lesson_progress`): материал ежедневных и фраз карточек. */
+export const lessonsDone = (n: number): NonNullable<Snapshot['lesson_progress']> =>
+  SCENE_LESSONS.slice(0, n).map((c, i) => ({ id: `scene:${i + 1}`, completed: c.steps.map((s) => s.id) }));
