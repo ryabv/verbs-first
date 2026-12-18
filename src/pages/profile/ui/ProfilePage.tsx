@@ -1,11 +1,15 @@
 import { Link } from 'react-router';
+import { InstallApp } from '@/features/pwa-install';
 import { ThemeChoice } from '@/features/theme-switcher';
 import { routes } from '@/shared/config/routes';
 import { plural } from '@/shared/lib/plural';
 import { useCollection } from '../model/collection';
 import styles from './ProfilePage.module.css';
 
-/** /profile — кнопка «Коллекции» (раздел — /profile/collection, docs/product/collection.md), под ней настройки: тема. */
+/**
+ * /profile — кнопка «Коллекции» (раздел — /profile/collection, docs/product/collection.md), под ней настройки: тема и
+ * «Установить приложение» (только во вкладке браузера, docs/product/profile.md).
+ */
 export function ProfilePage() {
   return (
     <div className={styles.page}>
@@ -16,6 +20,7 @@ export function ProfilePage() {
         <h2 className={styles.label}>Тема</h2>
         <ThemeChoice />
       </section>
+      <InstallApp />
     </div>
   );
 }

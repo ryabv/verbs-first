@@ -31,3 +31,15 @@ export const Телефон: Story = {
   globals: { viewport: { value: 'phone' } },
   parameters: { db: { story_progress: storyProgress({ ranks: { 1: 1, 2: 2 }, read: [3] }), daily_days: dailyMonth('2026-11', 12) } },
 };
+
+/** Как профиль видят на iPhone в Safari: нажали «Установить» — снизу выезжает шторка «Поделиться → На экран „Домой“ → Добавить». */
+export const IPhone: Story = {
+  name: 'iPhone: установить приложение',
+  parameters: { install: 'ios' },
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /Установить приложение/ }));
+  },
+};
+/** Chrome на Android и компьютере: кнопка открывает системное окно установки. */
+export const Chrome: Story = { name: 'Chrome: установить приложение', parameters: { install: 'prompt' } };

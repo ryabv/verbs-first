@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { listenInstallPrompt } from '@/features/pwa-install';
 import { initTheme } from '@/features/theme-switcher';
 import { initDb } from '@/shared/lib/db';
 import { AppRouter } from './providers/router';
@@ -7,6 +8,8 @@ import { watchForUpdates } from './update';
 import './styles/global.css';
 
 initTheme();
+// «Можно установить» браузер присылает один раз и рано — ловим до первого кадра (кнопка — в профиле).
+listenInstallPrompt();
 
 // PWA: офлайн-режим и установка на телефон. В разработке не нужен — мешал бы горячей перезагрузке.
 if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {

@@ -5,6 +5,7 @@ import { AppFooter } from '@/widgets/app-footer';
 import { AppHeader } from '@/widgets/app-header';
 import { TODAY } from './fixtures';
 import '@/app/styles/global.css';
+import { forceInstallState } from '@/features/pwa-install';
 
 /**
  * Параметры историй (docs/ARCHITECTURE.md, «Storybook»):
@@ -116,6 +117,8 @@ const preview: Preview = {
     freezeToday(parameters.today ?? TODAY);
     resetStorage(parameters.storage);
     loadSnapshot(parameters.db ?? {});
+    // «Установить приложение»: как на iPhone, в Chrome… (иначе — как в браузере Storybook).
+    forceInstallState(parameters.install ?? null);
     return () => {
       globalThis.Date = RealDate;
     };
