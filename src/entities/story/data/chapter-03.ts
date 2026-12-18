@@ -161,7 +161,7 @@ export const chapter03: StoryChapter = {
     },
   ],
   practice: [
-    { id: 'eidan', kind: 'gap', sentence: 4, word: 'Είδαν', hint: 'βλέπω, они, прошедшее', options: ['Βλέπουν', 'Είδαν', 'Είδε'], meaning: 'видеть' },
+    { id: 'eidan', kind: 'gap', sentence: 4, word: 'Είδαν', hint: 'βλέπω, они, прошедшее', options: ['Βλέπουν', 'Είδαν', 'Είδε'], meaning: 'вижу' },
     {
       id: 'emeinan',
       kind: 'gap',
@@ -169,12 +169,12 @@ export const chapter03: StoryChapter = {
       word: 'Έμειναν',
       hint: 'μένω, они, прошедшее',
       options: ['Μένουν', 'Έμειναν', 'Έμεινε'],
-      meaning: 'оставаться',
+      meaning: 'остаюсь',
     },
-    { id: 'eichan', kind: 'gap', sentence: 6, word: 'είχαν', hint: 'έχω, они, прошедшее', options: ['έχουν', 'είχαν', 'είχε'], meaning: 'иметь' },
-    { id: 'ekanan', kind: 'gap', sentence: 8, word: 'έκαναν', hint: 'κάνω, они, прошедшее', options: ['κάνουν', 'έκαναν', 'έκανε'], meaning: 'делать' },
-    { id: 'efage', kind: 'gap', sentence: 16, word: 'έφαγε', hint: 'τρώω, она, прошедшее', options: ['τρώει', 'έφαγε', 'έφαγαν'], meaning: 'есть' },
-    { id: 'ipie', kind: 'gap', sentence: 16, word: 'ήπιε', hint: 'πίνω, она, прошедшее', options: ['πίνει', 'ήπιε', 'ήπιαν'], meaning: 'пить' },
+    { id: 'eichan', kind: 'gap', sentence: 6, word: 'είχαν', hint: 'έχω, они, прошедшее', options: ['έχουν', 'είχαν', 'είχε'], meaning: 'имею' },
+    { id: 'ekanan', kind: 'gap', sentence: 8, word: 'έκαναν', hint: 'κάνω, они, прошедшее', options: ['κάνουν', 'έκαναν', 'έκανε'], meaning: 'делаю' },
+    { id: 'efage', kind: 'gap', sentence: 16, word: 'έφαγε', hint: 'τρώω, она, прошедшее', options: ['τρώει', 'έφαγε', 'έφαγαν'], meaning: 'ем' },
+    { id: 'ipie', kind: 'gap', sentence: 16, word: 'ήπιε', hint: 'πίνω, она, прошедшее', options: ['πίνει', 'ήπιε', 'ήπιαν'], meaning: 'пью' },
     {
       id: 'past-verbs',
       kind: 'tap',

@@ -21,12 +21,16 @@ const normalizeRussian = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** «читать, учить (уроки)» → ['читать', 'учить']: подходит любое из значений. */
+/**
+ * «читаю, учу (уроки)» → ['читаю', 'учу']: подходит любое из значений. Местоимение-пояснение в скобках
+ * («(я) есть») — по желанию: верно и «есть», и «я есть». Инфинитив («читать») — ошибка: глагол переводится формой «я».
+ */
 export function russianVariants(russian: string): string[] {
+  const pronoun = /^\s*\((я|ты|он|она|мы|вы|они)\)\s*/;
   return russian
-    .replace(/\([^)]*\)/g, '')
     .split(/[,;/]/)
-    .map(normalizeRussian)
+    .flatMap((part) => (pronoun.test(part) ? [part.replace(pronoun, ''), part.replace(pronoun, '$1 ')] : [part]))
+    .map((part) => normalizeRussian(part.replace(/\([^)]*\)/g, '')))
     .filter(Boolean);
 }
 

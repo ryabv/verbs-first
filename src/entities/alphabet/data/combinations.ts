@@ -8,7 +8,7 @@ export const COMBINATIONS: Combination[] = [
   },
   {
     letters: 'ει, οι, υι', sound: 'и', rule: 'Все три — просто «и». В греческом шесть способов написать «и»: η, ι, υ, ει, οι, υι.',
-    examples: [{ greek: 'είμαι', russian: 'я есть', reading: 'и́мэ' }, { greek: 'οι φίλοι', russian: 'друзья', reading: 'и фи́ли' }],
+    examples: [{ greek: 'είμαι', russian: '(я) есть', reading: 'и́мэ' }, { greek: 'οι φίλοι', russian: 'друзья', reading: 'и фи́ли' }],
   },
   {
     letters: 'ου', sound: 'у', rule: 'Две буквы — один звук «у».',

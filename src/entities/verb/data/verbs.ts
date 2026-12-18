@@ -9,7 +9,7 @@ const verbs: Verb[] = [
   {
     id: 'eimai',
     lemma: 'είμαι',
-    translation: 'быть',
+    translation: '(я) есть',
     group: 'irregular',
     greek: {
       present: ['είμαι', 'είσαι', 'είναι', 'είμαστε', 'είστε/είσαστε', 'είναι'],
@@ -26,7 +26,7 @@ const verbs: Verb[] = [
   {
     id: 'doulevo',
     lemma: 'δουλεύω',
-    translation: 'работать',
+    translation: 'работаю',
     group: 'A',
     greek: {
       present: ['δουλεύω', 'δουλεύεις', 'δουλεύει', 'δουλεύουμε', 'δουλεύετε', 'δουλεύουν'],
@@ -43,7 +43,7 @@ const verbs: Verb[] = [
   {
     id: 'grafo',
     lemma: 'γράφω',
-    translation: 'писать',
+    translation: 'пишу',
     group: 'A',
     greek: {
       present: ['γράφω', 'γράφεις', 'γράφει', 'γράφουμε', 'γράφετε', 'γράφουν'],
@@ -60,7 +60,7 @@ const verbs: Verb[] = [
   {
     id: 'diavazo',
     lemma: 'διαβάζω',
-    translation: 'читать, учить (уроки)',
+    translation: 'читаю, учу (уроки)',
     group: 'A',
     greek: {
       present: ['διαβάζω', 'διαβάζεις', 'διαβάζει', 'διαβάζουμε', 'διαβάζετε', 'διαβάζουν'],
@@ -77,7 +77,7 @@ const verbs: Verb[] = [
   {
     id: 'akouo',
     lemma: 'ακούω',
-    translation: 'слушать, слышать',
+    translation: 'слушаю, слышу',
     group: 'A',
     greek: {
       present: ['ακούω', 'ακούς', 'ακούει', 'ακούμε', 'ακούτε', 'ακούν/ακούνε'],
@@ -94,7 +94,7 @@ const verbs: Verb[] = [
   {
     id: 'psachno',
     lemma: 'ψάχνω',
-    translation: 'искать',
+    translation: 'ищу',
     group: 'A',
     greek: {
       present: ['ψάχνω', 'ψάχνεις', 'ψάχνει', 'ψάχνουμε', 'ψάχνετε', 'ψάχνουν'],
@@ -111,7 +111,7 @@ const verbs: Verb[] = [
   {
     id: 'mageirevo',
     lemma: 'μαγειρεύω',
-    translation: 'готовить (еду)',
+    translation: 'готовлю (еду)',
     group: 'A',
     greek: {
       present: ['μαγειρεύω', 'μαγειρεύεις', 'μαγειρεύει', 'μαγειρεύουμε', 'μαγειρεύετε', 'μαγειρεύουν'],
@@ -128,7 +128,7 @@ const verbs: Verb[] = [
   {
     id: 'taxidevo',
     lemma: 'ταξιδεύω',
-    translation: 'путешествовать, ездить',
+    translation: 'путешествую, езжу',
     group: 'A',
     greek: {
       present: ['ταξιδεύω', 'ταξιδεύεις', 'ταξιδεύει', 'ταξιδεύουμε', 'ταξιδεύετε', 'ταξιδεύουν'],
@@ -145,7 +145,7 @@ const verbs: Verb[] = [
   {
     id: 'agorazo',
     lemma: 'αγοράζω',
-    translation: 'покупать',
+    translation: 'покупаю',
     group: 'A',
     greek: {
       present: ['αγοράζω', 'αγοράζεις', 'αγοράζει', 'αγοράζουμε', 'αγοράζετε', 'αγοράζουν'],
@@ -163,7 +163,7 @@ const verbs: Verb[] = [
   {
     id: 'echo',
     lemma: 'έχω',
-    translation: 'иметь',
+    translation: 'имею',
     group: 'irregular',
     greek: {
       present: ['έχω', 'έχεις', 'έχει', 'έχουμε', 'έχετε', 'έχουν'],
@@ -180,7 +180,7 @@ const verbs: Verb[] = [
   {
     id: 'kano',
     lemma: 'κάνω',
-    translation: 'делать',
+    translation: 'делаю',
     group: 'irregular',
     greek: {
       present: ['κάνω', 'κάνεις', 'κάνει', 'κάνουμε', 'κάνετε', 'κάνουν'],
@@ -197,7 +197,7 @@ const verbs: Verb[] = [
   {
     id: 'meno',
     lemma: 'μένω',
-    translation: 'жить, оставаться',
+    translation: 'живу, остаюсь',
     group: 'irregular',
     greek: {
       present: ['μένω', 'μένεις', 'μένει', 'μένουμε', 'μένετε', 'μένουν'],
@@ -214,7 +214,7 @@ const verbs: Verb[] = [
   {
     id: 'xero',
     lemma: 'ξέρω',
-    translation: 'знать',
+    translation: 'знаю',
     group: 'irregular',
     greek: {
       present: ['ξέρω', 'ξέρεις', 'ξέρει', 'ξέρουμε', 'ξέρετε', 'ξέρουν'],
@@ -231,7 +231,7 @@ const verbs: Verb[] = [
   {
     id: 'mathaino',
     lemma: 'μαθαίνω',
-    translation: 'учить, узнавать',
+    translation: 'учу, узнаю',
     group: 'irregular',
     greek: {
       present: ['μαθαίνω', 'μαθαίνεις', 'μαθαίνει', 'μαθαίνουμε', 'μαθαίνετε', 'μαθαίνουν'],
@@ -248,7 +248,7 @@ const verbs: Verb[] = [
   {
     id: 'katalavaino',
     lemma: 'καταλαβαίνω',
-    translation: 'понимать',
+    translation: 'понимаю',
     group: 'irregular',
     greek: {
       present: ['καταλαβαίνω', 'καταλαβαίνεις', 'καταλαβαίνει', 'καταλαβαίνουμε', 'καταλαβαίνετε', 'καταλαβαίνουν'],
@@ -265,7 +265,7 @@ const verbs: Verb[] = [
   {
     id: 'troo',
     lemma: 'τρώω',
-    translation: 'есть (еду)',
+    translation: 'ем',
     group: 'irregular',
     greek: {
       present: ['τρώω', 'τρως', 'τρώει', 'τρώμε', 'τρώτε', 'τρώνε/τρων'],
@@ -282,7 +282,7 @@ const verbs: Verb[] = [
   {
     id: 'pino',
     lemma: 'πίνω',
-    translation: 'пить',
+    translation: 'пью',
     group: 'irregular',
     greek: {
       present: ['πίνω', 'πίνεις', 'πίνει', 'πίνουμε', 'πίνετε', 'πίνουν'],
@@ -299,7 +299,7 @@ const verbs: Verb[] = [
   {
     id: 'vlepo',
     lemma: 'βλέπω',
-    translation: 'видеть, смотреть',
+    translation: 'вижу, смотрю',
     group: 'irregular',
     greek: {
       present: ['βλέπω', 'βλέπεις', 'βλέπει', 'βλέπουμε', 'βλέπετε', 'βλέπουν'],
@@ -317,7 +317,7 @@ const verbs: Verb[] = [
   {
     id: 'thelo',
     lemma: 'θέλω',
-    translation: 'хотеть',
+    translation: 'хочу',
     group: 'irregular',
     greek: {
       present: ['θέλω', 'θέλεις', 'θέλει', 'θέλουμε', 'θέλετε', 'θέλουν'],
@@ -334,7 +334,7 @@ const verbs: Verb[] = [
   {
     id: 'perno',
     lemma: 'παίρνω',
-    translation: 'брать',
+    translation: 'беру',
     group: 'irregular',
     greek: {
       present: ['παίρνω', 'παίρνεις', 'παίρνει', 'παίρνουμε', 'παίρνετε', 'παίρνουν'],
@@ -351,7 +351,7 @@ const verbs: Verb[] = [
   {
     id: 'dino',
     lemma: 'δίνω',
-    translation: 'давать',
+    translation: 'даю',
     group: 'A',
     greek: {
       present: ['δίνω', 'δίνεις', 'δίνει', 'δίνουμε', 'δίνετε', 'δίνουν'],
@@ -368,7 +368,7 @@ const verbs: Verb[] = [
   {
     id: 'ferno',
     lemma: 'φέρνω',
-    translation: 'приносить',
+    translation: 'приношу',
     group: 'irregular',
     greek: {
       present: ['φέρνω', 'φέρνεις', 'φέρνει', 'φέρνουμε', 'φέρνετε', 'φέρνουν'],
@@ -385,7 +385,7 @@ const verbs: Verb[] = [
   {
     id: 'plirono',
     lemma: 'πληρώνω',
-    translation: 'платить',
+    translation: 'плачу',
     group: 'A',
     greek: {
       present: ['πληρώνω', 'πληρώνεις', 'πληρώνει', 'πληρώνουμε', 'πληρώνετε', 'πληρώνουν'],
@@ -402,7 +402,7 @@ const verbs: Verb[] = [
   {
     id: 'parangelno',
     lemma: 'παραγγέλνω',
-    translation: 'заказывать',
+    translation: 'заказываю',
     group: 'irregular',
     greek: {
       present: ['παραγγέλνω', 'παραγγέλνεις', 'παραγγέλνει', 'παραγγέλνουμε', 'παραγγέλνετε', 'παραγγέλνουν'],

@@ -136,9 +136,9 @@ export const chapter04: StoryChapter = {
     { id: 'pou', kind: 'gap', sentence: 8, word: 'Πού', hint: 'где', options: ['Πού', 'Πότε', 'Γιατί'], meaning: 'где' },
     { id: 'pote', kind: 'gap', sentence: 11, word: 'Πότε', hint: 'когда', options: ['Πότε', 'Πού', 'Πώς'], meaning: 'когда' },
     { id: 'giati', kind: 'gap', sentence: 13, word: 'Γιατί', hint: 'почему', options: ['Γιατί', 'Τι', 'Πότε'], meaning: 'почему' },
-    { id: 'menete', kind: 'gap', sentence: 8, word: 'μένετε', hint: 'μένω, вы, настоящее', options: ['μένεις', 'μένετε', 'μένουμε'], meaning: 'жить' },
-    { id: 'xeroume', kind: 'gap', sentence: 14, word: 'ξέρουμε', hint: 'ξέρω, мы, настоящее', options: ['ξέρω', 'ξέρουμε', 'ξέρετε'], meaning: 'знать' },
-    { id: 'echoume', kind: 'gap', sentence: 18, word: 'έχουμε', hint: 'έχω, мы, настоящее', options: ['έχουμε', 'είχαμε', 'έχουν'], meaning: 'иметь' },
+    { id: 'menete', kind: 'gap', sentence: 8, word: 'μένετε', hint: 'μένω, вы, настоящее', options: ['μένεις', 'μένετε', 'μένουμε'], meaning: 'живу' },
+    { id: 'xeroume', kind: 'gap', sentence: 14, word: 'ξέρουμε', hint: 'ξέρω, мы, настоящее', options: ['ξέρω', 'ξέρουμε', 'ξέρετε'], meaning: 'знаю' },
+    { id: 'echoume', kind: 'gap', sentence: 18, word: 'έχουμε', hint: 'έχω, мы, настоящее', options: ['έχουμε', 'είχαμε', 'έχουν'], meaning: 'имею' },
     {
       id: 'jobs',
       kind: 'tap',
