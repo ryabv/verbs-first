@@ -16,6 +16,7 @@
   p { margin: 0 0 14px; line-height: 1.5; color: var(--muted); }
   .btn { display: inline-block; margin: 6px 4px; padding: 12px 22px; border: 0; border-radius: 999px; background: var(--accent);
     color: var(--on-accent); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .small { font-size: 0.92rem; }
   .btn.second { background: none; color: var(--accent); border: 1px solid var(--accent); }
   [hidden] { display: none !important; }
 </style>
@@ -27,6 +28,11 @@
   <p><span lang="el">Έλα μου</span> по-гречески — «ну давай!», так подбадривают близких. Новый адрес — <b>elamou.com</b>.</p>
   <p id="status"></p>
   <p><a id="go" class="btn" href="https://elamou.com/">Перейти на elamou.com</a></p>
+  <div id="copy-box" hidden>
+    <p class="small">Уже поставили новое приложение Ela mou? Скопируйте прогресс здесь, а в новом приложении откройте <b>«Профиль» → «Перенос прогресса» → «Вставить прогресс»</b>.</p>
+    <p><button id="copy" class="btn second" type="button">Скопировать прогресс</button></p>
+    <p id="copied" class="small" hidden>Скопировано. Откройте новое приложение Ela mou → «Профиль» → «Перенос прогресса» → «Вставить прогресс».</p>
+  </div>
   <p id="error" hidden>Не получилось перенести прогресс. Он не потерян — остался в этом браузере; попробуйте нажать ещё раз.</p>
 </main>
 <script>
@@ -101,8 +107,28 @@ const ready = Promise.all([readDb(), readLocal()]).then(([tables, local]) => {
   const rows = Object.values(tables).reduce((n, t) => n + t.length, 0);
   if (rows === 0 && Object.keys(local).length === 0) return null;
   document.getElementById('status').textContent = 'Ваш прогресс перейдёт вместе с вами.';
+  document.getElementById('copy-box').hidden = false;
   return { v: 1, tables, local };
 }).catch(() => null);
+
+// Скопировать ссылку с прогрессом — вставить в новом приложении («Вставить прогресс»): на iPhone у него своё хранилище.
+// Safari пишет в буфер только прямо в обработчике нажатия, а сжатие асинхронное — поэтому ClipboardItem с обещанием.
+const link = () => ready.then(async (payload) => NEW + '/move#' + (await pack(JSON.stringify(payload || { v: 1, tables: {}, local: {} }))));
+document.getElementById('copy').addEventListener('click', async () => {
+  const text = link();
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })]);
+    } else {
+      await navigator.clipboard.writeText(await text);
+    }
+    document.getElementById('copied').textContent = 'Скопировано. Откройте новое приложение Ela mou → «Профиль» → «Перенос прогресса» → «Вставить прогресс».';
+  } catch (err) {
+    try { await navigator.clipboard.writeText(await text); }
+    catch (err2) { document.getElementById('copied').textContent = 'Не получилось скопировать — браузер не дал доступ к буферу. Нажмите «Перейти на elamou.com».'; }
+  }
+  document.getElementById('copied').hidden = false;
+});
 
 go.addEventListener('click', async (e) => {
   e.preventDefault();
